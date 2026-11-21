@@ -49,7 +49,14 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 
 program: stmts
          {
-           parseresult = ASTprogram($1);
+           // temporary bridge until the parser supports real CiviC :
+           // the old grammar only has top level statements, but Program now holds
+           // a list of declarations. So the statements are wrapped into a hidden
+           // function "void _main() { stmts }" (ids cant start with _, so no clash).
+           node_st *header = ASTfunheader(NULL, RT_void, STRcpy("_main"));
+           node_st *body = ASTfunbody(NULL, NULL, $1);
+           node_st *fundef = ASTfundef(header, body, false);
+           parseresult = ASTprogram(ASTdecls(fundef, NULL));
          }
          ;
 
@@ -77,7 +84,7 @@ assign: varlet LET expr SEMICOLON
 
 varlet: ID
         {
-          $$ = ASTvarlet($1);
+          $$ = ASTvarlet(NULL, $1);  // NULL: no array indices
           AddLocToNode($$, &@1, &@1);
         }
         ;
@@ -89,7 +96,7 @@ expr: constant
       }
     | ID
       {
-        $$ = ASTvar($1);
+        $$ = ASTvar(NULL, $1);  // NULL: no array indices
       }
     | BRACKET_L expr[left] binop[type] expr[right] BRACKET_R
       {

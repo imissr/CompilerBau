@@ -11,8 +11,10 @@ start phase RootPhase {
     }
 };
 
+// only the nodes that print.c handles so far, all other nodes are just passed through
 traversal Print {
-    uid = PRT
+    uid = PRT,
+    nodes = { Program, Stmts, Assign, Binop, VarLet, Var, Num, Float, Bool }
 };
 
 traversal CountOperators {
@@ -128,6 +130,16 @@ enum RetType {
 root node Program {
     children {
         Decls decls { constructor, mandatory }
+    },
+
+    // operator counts are stored on the root check assignment2 and our new root is program
+    attributes {
+        int add_count,
+        int sub_count,
+        int mul_count,
+        int div_count,
+        int mod_count,
+        bool counts_valid
     }
 };
 
@@ -175,7 +187,7 @@ node FunDec {
 };
 
 // [export] Type Id [ = Expr ] ;
-// [export] Type [ Expr [, Expr]* ] Id [ = ArrExpr ] ;   (arrays, figure 6/7)
+// [export] Type [ Expr [, Expr]* ] Id [ = ArrExpr ] ;   (arrays, figure 6/7) exnteded with array dims
 node GlobalDef{
     children{
         Exprs dims { constructor },  // array sizes, NULL for scalars
@@ -189,7 +201,7 @@ node GlobalDef{
 };
 
 // extern Type Id ;
-// extern Type [ [ Id [, Id]* ] ] Id ;   (arrays, figure 6/7)
+// extern Type [ [ Id [, Id]* ] ] Id ;   (arrays, figure 6/7) same as before
 node GlobalDec{
     children{
         Ids dims { constructor }     // array size identifiers, NULL for scalars
@@ -209,7 +221,7 @@ node Params {
 };
 
 // the parameter node
-// Type [ [ Id [, Id]* ] ] Id   (arrays, figure 6/7)
+// Type [ [ Id [, Id]* ] ] Id   (arrays, figure 6/7) exnteded with array dims
 node Param {
     children {
         Ids dims { constructor }     // array size identifiers, NULL for scalars
@@ -283,7 +295,7 @@ node Stmts {
 };
 
 // Id = Expr ;
-// Id [ Expr [, Expr]* ] = Expr ;   (arrays, the indices are inside VarLet)
+// Id [ Expr [, Expr]* ] = Expr ->  (arrays, the indices are inside VarLet)
 node Assign {
     children {
         VarLet let { constructor },

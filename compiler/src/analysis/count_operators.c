@@ -10,7 +10,7 @@ void OCfini(void) {}
 
 node_st *OCprogram(node_st *node)
 {
-    TRAVstmts(node);
+    TRAVdecls(node);
 
     struct data_oc *data = DATA_OC_GET();
     PROGRAM_ADD_COUNT(node) = data->add_count;

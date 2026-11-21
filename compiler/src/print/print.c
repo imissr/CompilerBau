@@ -20,7 +20,7 @@ node_st *PRTprogram(node_st *node)
                PROGRAM_MUL_COUNT(node), PROGRAM_DIV_COUNT(node),
                PROGRAM_MOD_COUNT(node));
     }
-    TRAVstmts(node);
+    TRAVdecls(node);
     return node;
 }
 
