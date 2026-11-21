@@ -90,11 +90,21 @@ enum BinOpType {
 };
 
 
-nodeset Expr = {Num, Float, Bool, Binop, Var};
-nodeset Stmt = {Assign};
+// based on the grammer : figure 3 (+ array access from figure 6/7 is inside Var)
+nodeset Expr = {Num, Float, Bool, Binop, Monop, Cast, FunCall, Var};
+
+// based on the grammer : figure 2
+nodeset Stmt = {Assign, ProcCall, IfElse, While, DoWhile, For, Return};
+
+// ArrExpr ⇒ [ ArrExpr [, ArrExpr]* ] | Expr  (figure 7)
+// array values are only allowed as initialiser, thats why ArrExpr is not part of Expr
+nodeset Init = Expr | {ArrExpr};
 
 // Nodes you want to be able to link to from your symbol table.
-nodeset Link = Expr | Stmt;
+// a Var / VarLet points to the node where the variable is declared :
+// param, local var, global def/dec, the induction variable of a for loop
+// and the array size identifiers int[n] a (they are defined there, figure 6)
+nodeset Link = {Param, VarDecl, GlobalDef, GlobalDec, For, Ids};
 
 
 // Type ⇒ BasicType , BasicType ⇒ bool | int | float
@@ -127,7 +137,7 @@ nodeset Decl = {FunDef, FunDec, GlobalDef, GlobalDec};
 
 node Decls {
     children{
-        Decls decl {constructor , mandatory},
+        Decl decl {constructor , mandatory},
         Decls next {constructor} // pointer on the next decl int the list (linked list style).
     }
 }; 
@@ -165,9 +175,11 @@ node FunDec {
 };
 
 // [export] Type Id [ = Expr ] ;
+// [export] Type [ Expr [, Expr]* ] Id [ = ArrExpr ] ;   (arrays, figure 6/7)
 node GlobalDef{
     children{
-        Expr init { constructor }
+        Exprs dims { constructor },  // array sizes, NULL for scalars
+        Init init { constructor }    // optional, scalar or array value
     },
     attributes{
         BasicType type { constructor },
@@ -177,7 +189,11 @@ node GlobalDef{
 };
 
 // extern Type Id ;
+// extern Type [ [ Id [, Id]* ] ] Id ;   (arrays, figure 6/7)
 node GlobalDec{
+    children{
+        Ids dims { constructor }     // array size identifiers, NULL for scalars
+    },
     attributes{
         BasicType type { constructor },
         string name { constructor }
@@ -192,10 +208,27 @@ node Params {
     }
 };
 
-// the parameter node 
+// the parameter node
+// Type [ [ Id [, Id]* ] ] Id   (arrays, figure 6/7)
 node Param {
+    children {
+        Ids dims { constructor }     // array size identifiers, NULL for scalars
+    },
+
     attributes {
         BasicType type  { constructor },
+        string name { constructor }
+    }
+};
+
+// linked list of identifiers, used for the array sizes in int[n, m] a
+// each Id here defines a new int variable (thats why Ids is part of Link)
+node Ids {
+    children {
+        Ids next { constructor }
+    },
+
+    attributes {
         string name { constructor }
     }
 };
@@ -209,23 +242,35 @@ node VarDecls {
 };
 
 // Type Id [ = Expr ] ;
+// Type [ [ Expr [, Expr]* ] ] Id [ = ArrExpr ] ;   (arrays, figure 6/7)
 node VarDecl {
     children {
-        Expr init { constructor }
+        Exprs dims { constructor },  // array sizes, NULL for scalars
+        Init init { constructor }    // optional, scalar or array value
     },
 
     attributes {
-        Types type  { constructor },
+        BasicType type  { constructor },
         string name { constructor }
     }
 };
 
 
-// [VarDec]* [Statement]*
+// [VarDec]* [LocalFunDef]* [Statement]*   (nested functions, figure 4)
 node FunBody {
     children {
         VarDecls decls { constructor },         // can be empty
+        FunDefs fundefs { constructor },        // local functions, can be empty
         Stmts stmts    { constructor }          // can be empty
+    }
+};
+
+// linked list of local function definitions
+// LocalFunDef ⇒ FunHeader { FunBody } , same as FunDef but export is always false
+node FunDefs {
+    children {
+        FunDef fundef { constructor, mandatory },
+        FunDefs next { constructor }
     }
 };
 
@@ -237,6 +282,8 @@ node Stmts {
     }
 };
 
+// Id = Expr ;
+// Id [ Expr [, Expr]* ] = Expr ;   (arrays, the indices are inside VarLet)
 node Assign {
     children {
         VarLet let { constructor },
@@ -244,6 +291,63 @@ node Assign {
     }
 };
 
+// Id ( [Expr, ...] ) ;
+// a function call in statement position, the result is thrown away
+node ProcCall {
+    children {
+        FunCall call { constructor, mandatory }
+    }
+};
+
+// if ( Expr ) Block [ else Block ]
+// a Block is just a list of statements, no extra node needed
+node IfElse {
+    children {
+        Expr cond        { constructor, mandatory },
+        Stmts then_block { constructor },          // empty block -> NULL
+        Stmts else_block { constructor }           // no else -> NULL
+    }
+};
+
+// while ( Expr ) Block
+node While {
+    children {
+        Expr cond   { constructor, mandatory },
+        Stmts block { constructor }
+    }
+};
+
+// do Block while ( Expr ) ;
+node DoWhile {
+    children {
+        Stmts block { constructor },
+        Expr cond   { constructor, mandatory }
+    }
+};
+
+// for ( int Id = Expr , Expr [ , Expr ] ) Block
+// start is a cocogen keyword, thats why start_expr
+node For {
+    children {
+        Expr start_expr { constructor, mandatory },
+        Expr stop       { constructor, mandatory },
+        Expr step       { constructor },           // optional, default is 1
+        Stmts block     { constructor }
+    },
+
+    attributes {
+        string var { constructor }                 // induction variable, always int
+    }
+};
+
+// return [ Expr ] ;
+node Return {
+    children {
+        Expr expr { constructor }                  // NULL in void functions
+    }
+};
+
+// Expr BinOp Expr
 node Binop {
     children {
         Expr left { constructor, mandatory },
@@ -255,7 +359,63 @@ node Binop {
     }
 };
 
+// MonOp Expr
+node Monop {
+    children {
+        Expr operand { constructor, mandatory }
+    },
 
+    attributes {
+        MonOpType op { constructor }
+    }
+};
+
+// ( BasicType ) Expr
+node Cast {
+    children {
+        Expr expr { constructor, mandatory }
+    },
+
+    attributes {
+        BasicType type { constructor }
+    }
+};
+
+// Id ( [Expr [, Expr]* ] )
+// args is a cocogen keyword, thats why arguments
+node FunCall {
+    children {
+        Exprs arguments { constructor }            // NULL for f()
+    },
+
+    attributes {
+        string name { constructor }
+    }
+};
+
+// linked list of expressions (call arguments, array sizes, array indices)
+node Exprs {
+    children {
+        Expr expr  { constructor, mandatory },
+        Exprs next { constructor }
+    }
+};
+
+// [ ArrExpr [, ArrExpr]* ]   (figure 6/7)
+// nested ArrExpr for multi dimensional arrays e.g. [[1,2],[3,4]]
+node ArrExpr {
+    children {
+        Inits elems { constructor, mandatory }
+    }
+};
+
+// linked list of array elements, each one is an Expr or a nested ArrExpr
+node Inits {
+    children {
+        Init init { constructor, mandatory },
+        Inits next { constructor }
+    }
+};
 
 
 nodeset Vars {
@@ -267,13 +427,23 @@ nodeset Vars {
     }
 };
 
+// left hand side of an assignment : Id or Id [ Expr [, Expr]* ]
 node VarLet {
+    children {
+        Exprs indices { constructor }  // array indices, NULL for scalars
+    },
+
     attributes {
         string name { constructor }  // Repeat from nodeset to add constructor
     }
 };
 
+// variable use in an expression : Id or Id [ Expr [, Expr]* ]
 node Var {
+    children {
+        Exprs indices { constructor }  // array indices, NULL for scalars
+    },
+
     attributes {
         string name { constructor }
     }
@@ -287,7 +457,7 @@ node Num {
 
 node Float {
     attributes {
-        float val { constructor }
+        double val { constructor }
     }
 };
 
