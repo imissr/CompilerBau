@@ -92,20 +92,18 @@ enum BinOpType {
 };
 
 
-// based on the grammer : figure 3 (+ array access from figure 6/7 is inside Var)
+// based on the grammer : figure 3  -> array access from figure 6/7 is inside Var
 nodeset Expr = {Num, Float, Bool, Binop, Monop, Cast, FunCall, Var};
 
 // based on the grammer : figure 2
 nodeset Stmt = {Assign, ProcCall, IfElse, While, DoWhile, For, Return};
 
 // ArrExpr ⇒ [ ArrExpr [, ArrExpr]* ] | Expr  (figure 7)
-// array values are only allowed as initialiser, thats why ArrExpr is not part of Expr
+// array values are only allowed as initialiser thats why ArrExpr is not part of Expr
 nodeset Init = Expr | {ArrExpr};
 
 // Nodes you want to be able to link to from your symbol table.
-// a Var / VarLet points to the node where the variable is declared :
-// param, local var, global def/dec, the induction variable of a for loop
-// and the array size identifiers int[n] a (they are defined there, figure 6)
+// -> which kinds of nodes is a variable allowed to point to example int g; -> g -> GlobalDef
 nodeset Link = {Param, VarDecl, GlobalDef, GlobalDec, For, Ids};
 
 
@@ -187,7 +185,7 @@ node FunDec {
 };
 
 // [export] Type Id [ = Expr ] ;
-// [export] Type [ Expr [, Expr]* ] Id [ = ArrExpr ] ;   (arrays, figure 6/7) exnteded with array dims
+// [export] Type [ Expr [, Expr]* ] Id [ = ArrExpr ] ;   (arrays, figure 6/7) extended with array dims
 node GlobalDef{
     children{
         Exprs dims { constructor },  // array sizes, NULL for scalars
@@ -286,7 +284,7 @@ node FunDefs {
     }
 };
 
-
+// linked list of Stmts
 node Stmts {
     children {
         Stmt stmt { constructor, mandatory },
