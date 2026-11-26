@@ -49,8 +49,9 @@ pass `-DCOCONUT_BUILD_DIR=/path/to/build` or
 ## Assignment 2
 
 The pipeline is parsing → operator counting → demo traversals → optimisations
-→ pretty printing. The AST now has a dedicated `Program` root containing the
-statement list and arithmetic-operator statistics.
+→ pretty printing. The AST has a dedicated `Program` root containing
+declarations and arithmetic-operator statistics -> The Parser and lexer Need to be Extended. we added a wraooer to our old statment only programs inside 
+synthetic function !!!
 
 ### 2.1: Strength reduction
 
@@ -122,6 +123,20 @@ The regressions cover both reduction passes, factor limits, invalid arguments,
 all five operator counts, nested expressions, zero counts, and printing before
 counts are available. The full public CiviC suites (`basic`, `nested_funs`, and
 `arrays`) require language features beyond the starter parser and currently fail.
+
+## Assignment 4.1
+
+Run identifier counting on the earlier statement-only examples from the repository root:
+
+```bash
+./build/compiler/civicc -b CountIdentifiers compiler/test/test1.cvc
+ctest --test-dir build/compiler -R '^assignment4\.parser_compatibility$' --output-on-failure
+```
+
+The starter parser wraps these statements in a synthetic `void` function named
+`_statement_program`, producing `Program → Decls → FunDef → FunBody → Stmts`.
+This keeps the examples compatible with the new AST. Parsing full CiviC
+declarations, functions, and control flow remains future work.
 
 ## VS Code support
 For syntax highlighting of the CoCoNut DSL files (e.g. the `main.ccn` file), you can install the [nutcracker](https://github.com/CoCoNut-UvA/nutcracker/) extension from the Visual Studio Marketplace [here](https://marketplace.visualstudio.com/items?itemName=CoCoNut-UvA.nutcracker).

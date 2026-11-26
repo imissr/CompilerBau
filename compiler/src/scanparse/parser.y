@@ -49,7 +49,12 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 
 program: stmts
          {
-           parseresult = ASTprogram($1);
+          // added a wrapper  to our old statment only programs inside a synthetic function  so we get : Program → Decls → FunDef → FunBody → Stmts 
+          // TODO : make the parser and lexer support the new ast 
+           node_st *header = ASTfunheader(NULL, RT_void, STRcpy("_statement_program"));
+           node_st *body = ASTfunbody(NULL, NULL, $1);
+           node_st *function = ASTfundef(header, body, false);
+           parseresult = ASTprogram(ASTdecls(function, NULL));
          }
          ;
 
@@ -172,6 +177,7 @@ int yyerror(char *error)
 node_st *SPdoScanParse(node_st *root)
 {
     DBUG_ASSERT(root == NULL, "Started parsing with existing syntax tree.");
+    (void)root;
     yyin = fopen(global.input_file, "r");
     if (yyin == NULL) {
         CTI(CTI_ERROR, true, "Cannot open file '%s'.", global.input_file);
