@@ -20,9 +20,9 @@ static void CountName( char *name){
     htable_stptr ids = DATA_CI_GET()->ids;
     int *count = HTlookup(ids, name);
     if(count == NULL){
-        // MEMmalloc wrapper provided by coconut to allocate memory.
+        // first occurrence: MEMmalloc wrapper provided by coconut to allocate memory.
         count = MEMmalloc(sizeof(int));
-        *count = 0;
+        *count = 1;
         HTinsert(ids, STRcpy(name), count);
     } else {
         (*count)++;
@@ -63,14 +63,74 @@ node_st *CIprogram(node_st *node) {
 
 }
 
+// Var: Id or Id [ Expr, ... ] -> the indices can contain identifiers too
 node_st *CIvar(node_st *node) {
     // VAR_NAME(node) is a macro that retrieves the name of the variable from the node structure.
     CountName(VAR_NAME(node));
+    TRAVchildren(node);
     return node;
 }
 
+// VarLet: left hand side of an assignment, the indices can contain identifiers too
 node_st *CIvarlet(node_st *node) {
     // VARLET_NAME(node) is a macro that retrieves the name of the variable from the node structure.
     CountName(VARLET_NAME(node));
+    TRAVchildren(node);
+    return node;
+}
+
+// function name of a definition / extern declaration, then the parameters
+node_st *CIfunheader(node_st *node) {
+    CountName(FUNHEADER_NAME(node));
+    TRAVchildren(node);
+    return node;
+}
+
+// global variable definition, dims and initialiser can contain identifiers
+node_st *CIglobaldef(node_st *node) {
+    CountName(GLOBALDEF_NAME(node));
+    TRAVchildren(node);
+    return node;
+}
+
+// extern global variable declaration, dims are Ids
+node_st *CIglobaldec(node_st *node) {
+    CountName(GLOBALDEC_NAME(node));
+    TRAVchildren(node);
+    return node;
+}
+
+// function parameter, dims are Ids
+node_st *CIparam(node_st *node) {
+    CountName(PARAM_NAME(node));
+    TRAVchildren(node);
+    return node;
+}
+
+// array dimension identifiers ( int[n, m] a ), one node per identifier
+node_st *CIids(node_st *node) {
+    CountName(IDS_NAME(node));
+    TRAVchildren(node);
+    return node;
+}
+
+// local variable declaration, dims and initialiser can contain identifiers
+node_st *CIvardecl(node_st *node) {
+    CountName(VARDECL_NAME(node));
+    TRAVchildren(node);
+    return node;
+}
+
+// for ( int i = ... ) -> induction variable, then start/stop/step and block
+node_st *CIfor(node_st *node) {
+    CountName(FOR_VAR(node));
+    TRAVchildren(node);
+    return node;
+}
+
+// function call, the arguments can contain identifiers
+node_st *CIfuncall(node_st *node) {
+    CountName(FUNCALL_NAME(node));
+    TRAVchildren(node);
     return node;
 }

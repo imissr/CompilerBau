@@ -29,10 +29,14 @@ traversal CountOperators {
     }
 };
 
+// counts every occurrence of every identifier (left and right hand side,
+// declarations, function names, array dimensions, for-loop variables, ...)
+// so every node that carries an identifier has to be part of this traversal
 // cocunute needs CIvar,CIvarlet, CIprogram ,CIfini,CIinit ...
 traversal CountIdentifiers{
     uid = CI,
-    nodes = { Program, Var, VarLet},
+    nodes = { Program, Var, VarLet, FunHeader, GlobalDef, GlobalDec, Param,
+              Ids, VarDecl, For, FunCall },
     travdata { 
         user htable_stptr ids
     }

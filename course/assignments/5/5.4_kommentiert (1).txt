@@ -1,0 +1,93 @@
+Aufgabe 5.4:
+
+Grammatik aus 5.3:
+
+Start       -> Expr
+Expr        -> Unary ExprRest
+ExprRest    -> + Unary ExprRest | epsilon
+Unary       -> - Unary | Postfix
+Postfix     -> Primary PostfixRest
+PostfixRest -> ++ PostfixRest | epsilon
+Primary     -> Id | ( Expr )
+
+Tokens:
+ID       Bezeichner, zum Beispiel a oder b
+PLUS     +
+MINUS    -
+INC      ++
+LPAREN   (
+RPAREN   )
+END      Eingabeende
+
+Annahmen:
+- nextToken() liefert das nächste Token vom Scanner.
+- Nach dem letzten Token liefert nextToken() END.
+- lookahead enthält das nächste noch nicht verarbeitete Token.
+- && (Beispiel return match(PLUS) && Unary() && ExprRest() ) wertet von links nach rechts aus und bricht bei false ab.
+- Funktionsdeklarationen und Scanner-Implementierung sind im Pseudocode
+  weggelassen.
+
+Pseudo-C:
+
+Token lookahead;
+
+bool match(Token expected) {
+    if (lookahead != expected)
+        return false;
+
+    lookahead = nextToken();
+    return true;
+}
+
+// Start -> Expr
+bool Start() {
+    lookahead = nextToken();
+    return Expr() && lookahead == END;
+}
+
+// Expr -> Unary ExprRest
+bool Expr() {
+    return Unary() && ExprRest();
+}
+
+// ExprRest -> + Unary ExprRest | epsilon
+bool ExprRest() {
+    if (lookahead == PLUS)
+        return match(PLUS) && Unary() && ExprRest();
+
+    return true;   // epsilon: kein Token verbrauchen
+}
+
+// Unary -> - Unary | Postfix
+bool Unary() {
+    if (lookahead == MINUS)
+        return match(MINUS) && Unary();
+
+    return Postfix();
+}
+
+// Postfix -> Primary PostfixRest
+bool Postfix() {
+    return Primary() && PostfixRest();
+}
+
+// PostfixRest -> ++ PostfixRest | epsilon
+bool PostfixRest() {
+    if (lookahead == INC)
+        return match(INC) && PostfixRest();
+
+    return true;   // epsilon: kein Token verbrauchen
+}
+
+// Primary -> Id | ( Expr )
+bool Primary() {
+    if (lookahead == ID)
+        return match(ID);
+
+    if (lookahead == LPAREN)
+        return match(LPAREN) && Expr() && match(RPAREN);
+
+    return false;
+}
+
+
