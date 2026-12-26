@@ -138,6 +138,20 @@ The starter parser wraps these statements in a synthetic `void` function named
 This keeps the examples compatible with the new AST. Parsing full CiviC
 declarations, functions, and control flow remains future work.
 
+## Milestone 1: scanner
+
+`src/scanparse/lexer.l` recognises all CiviC tokens, including the array
+extension. `--tokens` (short form `-t`) only runs the scanner and prints one
+token per line with its position:
+
+```bash
+./build/compiler/civicc --tokens compiler/test/scanner_tokens.cvc
+ctest --test-dir build/compiler -R '^milestone1\.' --output-on-failure
+```
+
+`2147483648` becomes the token `NUM_MIN`, which the parser may only accept
+directly after a `MINUS`. The new tokens are not used by the grammar yet.
+
 ## VS Code support
 For syntax highlighting of the CoCoNut DSL files (e.g. the `main.ccn` file), you can install the [nutcracker](https://github.com/CoCoNut-UvA/nutcracker/) extension from the Visual Studio Marketplace [here](https://marketplace.visualstudio.com/items?itemName=CoCoNut-UvA.nutcracker).
 

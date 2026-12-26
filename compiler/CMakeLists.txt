@@ -32,6 +32,15 @@ foreach(ASSIGNMENT2_CASE operator_counts root_without_counts super_strength_redu
             -P "${CMAKE_CURRENT_LIST_DIR}/test/check_assignment2.cmake")
 endforeach()
 
+foreach(SCANNER_CASE tokens errors unclosed_comment)
+    add_test(NAME "milestone1.${SCANNER_CASE}"
+        COMMAND "${CMAKE_COMMAND}"
+            "-DCOMPILER=$<TARGET_FILE:civicc>"
+            "-DTEST_DIR=${CMAKE_CURRENT_LIST_DIR}/test"
+            "-DCASE=${SCANNER_CASE}"
+            -P "${CMAKE_CURRENT_LIST_DIR}/test/check_scanner.cmake")
+endforeach()
+
 add_test(NAME assignment4.parser_compatibility
     COMMAND "${CMAKE_COMMAND}"
         "-DCOMPILER=$<TARGET_FILE:civicc>"

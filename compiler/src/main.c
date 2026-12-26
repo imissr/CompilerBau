@@ -11,6 +11,9 @@
 #include "palm/str.h"
 #include "ccngen/ccn.h"
 
+// Defined in parser.y
+void SPprintTokens(void);
+
 static
 void Usage(char *program) {
     char *program_bin = strrchr(program, '/');
@@ -24,6 +27,7 @@ void Usage(char *program) {
     printf("  --verbose/-v                 Enable verbose mode.\n");
     printf("  --breakpoint/-b <breakpoint> Set a breakpoint.\n");
     printf("  --structure/-s               Pretty print the structure of the compiler.\n");
+    printf("  --tokens/-t                  Only run the scanner and print the tokens.\n");
     printf("  --strength-reduction-max/-r N  Expand variable multiplications up to N (N >= 2, default: 2).\n");
 }
 
@@ -37,6 +41,7 @@ static int ProcessArgs(int argc, char *argv[])
         {"output",  required_argument, 0, 'o'},
         {"breakpoint", required_argument, 0, 'b'},
         {"structure", no_argument, 0, 's'},
+        {"tokens", no_argument, 0, 't'},
         {"strength-reduction-max", required_argument, 0, 'r'},
         {0, 0, 0, 0}};
 
@@ -44,7 +49,7 @@ static int ProcessArgs(int argc, char *argv[])
   int c;
 
   while (1) {
-      c = getopt_long(argc, argv, "hsvo:b:r:", long_options, &option_index);
+      c = getopt_long(argc, argv, "hsvto:b:r:", long_options, &option_index);
 
       // End of options
       if (c == -1)
@@ -64,6 +69,9 @@ static int ProcessArgs(int argc, char *argv[])
         break;
       case 's':
         CCNshowTree();
+        break;
+      case 't':
+        global.print_tokens = true;
         break;
       case 'o':
         global.output_file = optarg;
@@ -109,6 +117,11 @@ int main (int argc, char **argv)
 {
     GLBinitializeGlobals();
     ProcessArgs(argc, argv);
+
+    if (global.print_tokens) {
+        SPprintTokens();
+        return 0;
+    }
 
     CCNrun(NULL);
     return 0;

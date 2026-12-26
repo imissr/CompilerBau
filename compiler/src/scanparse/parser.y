@@ -24,16 +24,24 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 %union {
  char               *id;
  int                 cint;
- float               cflt;
+ double              cflt;
  enum BinOpType     cbinop;
  node_st             *node;
 }
 
 %locations
+%token-table   // names of the tokens (yytname) for SPprintTokens
 
 %token BRACKET_L BRACKET_R COMMA SEMICOLON
 %token MINUS PLUS STAR SLASH PERCENT LE LT GE GT EQ NE OR AND
 %token TRUEVAL FALSEVAL LET
+
+// scanned already, but not used by the grammar yet
+%token CURLY_L CURLY_R SQUARE_L SQUARE_R NOT
+%token INTTYPE FLOATTYPE BOOLTYPE VOIDTYPE
+%token IF ELSE WHILE DO FOR RETURN EXTERN EXPORT
+// 2147483648: only valid directly after MINUS, the value is already INT_MIN
+%token <cint> NUM_MIN
 
 %token <cint> NUM
 %token <cflt> FLOAT
@@ -174,15 +182,53 @@ int yyerror(char *error)
   return 0;
 }
 
-node_st *SPdoScanParse(node_st *root)
+static void OpenInput(void)
 {
-    DBUG_ASSERT(root == NULL, "Started parsing with existing syntax tree.");
-    (void)root;
     yyin = fopen(global.input_file, "r");
     if (yyin == NULL) {
         CTI(CTI_ERROR, true, "Cannot open file '%s'.", global.input_file);
         CTIabortOnError();
     }
+}
+
+// Only run the scanner and print one token per line (option --tokens).
+void SPprintTokens(void)
+{
+    int token;
+
+    OpenInput();
+    while ((token = yylex()) != 0) {
+        printf("%d:%d %s", yylloc.first_line, yylloc.first_column,
+               yytname[YYTRANSLATE(token)]);
+        switch (token) {
+        case ID:
+            printf(" %s", yylval.id);
+            MEMfree(yylval.id);
+            break;
+        case NUM:
+        case NUM_MIN:
+            printf(" %d", yylval.cint);
+            break;
+        case FLOAT:
+            printf(" %.17g", yylval.cflt);
+            break;
+        default:
+            break;
+        }
+        printf("\n");
+    }
+    fclose(yyin);
+    CTIabortOnError();
+}
+
+node_st *SPdoScanParse(node_st *root)
+{
+    DBUG_ASSERT(root == NULL, "Started parsing with existing syntax tree.");
+    (void)root;
+    OpenInput();
     yyparse();
+    fclose(yyin);
+    // the scanner reports its errors and goes on, so stop here if there were any
+    CTIabortOnError();
     return parseresult;
 }

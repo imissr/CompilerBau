@@ -1,0 +1,317 @@
+start phase RootPhase {
+    info = "Denotes the entry point of your compiler",
+
+    actions {
+        pass SPdoScanParse;
+        Demo;
+        print;
+    }
+};
+
+traversal Print {
+    uid = PRT
+};
+
+phase Demo {
+    actions {
+        traversal RenameIdentifiers {
+            uid = RI,
+            nodes = { Var, VarLet }
+        };
+
+        traversal SumInts {
+            uid = SI,
+            nodes = { Stmts, Num },
+            travdata {
+                int sum
+            }
+        };
+
+        traversal OptSubstraction {
+            uid = OS,
+            nodes = { Binop }
+        };
+    }
+};
+
+/*** AST ***/
+
+enum MonOpType {
+    prefix = MO,
+    values {
+        not, neg
+    }
+};
+
+enum BinOpType {
+    prefix = BO,
+    values {
+        add, sub, mul, div, mod, lt, le, gt, ge, eq, ne,
+        and, or
+    }
+};
+
+enum Type {
+    prefix = T,
+    values {
+        int, float, bool,void
+    }
+};
+
+nodeset Expr = {Num, Float, Bool, Binop, Var, Monop, FunCall, Cast, ArrExpr};
+nodeset Stmt = {Assign, ExprStmt, IfElse, While, DoWhile, For, Return};
+nodeset Decl = {FunDef, GlobDecl, GlobDef};
+nodeset Vars {
+    nodes = {VarLet, Var},
+
+    attributes {
+        string name,
+        Link decl
+    }
+};
+
+
+// Nodes you want to be able to link to from your symbol table.
+nodeset Link = Expr | Stmt;
+
+root node Program {
+    children {
+        Decls decls { constructor, mandatory }
+    }
+};
+
+node Decls {
+    children {
+        Decl first { constructor, mandatory },
+        Decls next { constructor }
+    }
+};
+
+node Exprs {
+    children {
+        Expr first { constructor, mandatory },
+        Exprs next { constructor, mandatory } 
+    }
+};
+
+node Stmts {
+    children {
+        Stmt first { constructor, mandatory },
+        Stmts next { constructor }
+    }
+};
+
+node FunDefs {
+    children {
+        FunDef first { constructor, mandatory },
+        FunDefs next { constructor }
+    }
+};
+
+node Assign {
+    children {
+        VarLet let { constructor },
+        Expr expr { constructor, mandatory }
+    }
+};
+
+node Binop {
+    children {
+        Expr left { constructor, mandatory },
+        Expr right { constructor, mandatory }
+    },
+
+    attributes {
+        BinOpType op { constructor }
+    }
+};
+
+node Monop {
+    children {
+        Expr operand { constructor, mandatory }
+    },
+    attributes {
+        MonOpType op { constructor }
+    }
+};
+
+node VarLet {
+    children {
+        Exprs indices { constructor }
+    },
+    attributes {
+        string name { constructor, mandatory }  // Repeat from nodeset to add constructor
+    }
+};
+
+node Var {
+    children {
+        Exprs indices { constructor }
+    },
+    attributes {
+        string name { constructor, mandatory }
+    }
+};
+
+node Num {
+    attributes {
+        int val { constructor }
+    }
+};
+
+node Float {
+    attributes {
+        float val { constructor }
+    }
+};
+
+node Bool {
+    attributes {
+        bool val { constructor }
+    }
+};
+
+node ArrExpr {
+    children {
+        Exprs exprs { constructor, mandatory }
+    }
+};
+
+node IDs {
+    children {
+        IDs next { constructor }
+    },
+    attributes {
+        string name { constructor, mandatory }
+    }
+};
+
+node ExprStmt {
+    children {
+        Expr expr { constructor, mandatory }
+    }
+};
+
+node Return {
+    children {
+        Expr expr { constructor }
+    }
+};
+
+node FunCall {
+    children {
+        Exprs arguments { constructor }
+    },
+    attributes {
+        string name { constructor, mandatory },
+        Link decl { mandatory }
+    }
+};
+
+node Cast {
+    children {
+        Expr expr { constructor, mandatory }
+    },
+    attributes {
+        Type type { constructor }
+    }
+};
+
+node FunDef {
+    children {
+        FunBody funbody { constructor },
+        Params params { constructor }
+    },
+    attributes {
+        Type type { constructor },
+        string name { constructor, mandatory },
+        bool isExport { constructor }
+    }
+};
+
+node FunBody {
+    children {
+        VarDecls varDecls { constructor },
+        FunDefs localFunDefs { constructor },
+        Stmts stmts { constructor }
+    }
+};
+
+node IfElse {
+    children {
+        Expr cond { constructor, mandatory },
+        Stmts thenExpr { constructor },
+        Stmts elseExpr { constructor }
+    }
+};
+
+node While {
+    children {
+        Expr cond { constructor, mandatory },
+        Stmts block { constructor }
+    }
+};
+
+node DoWhile {
+    children {
+        Expr cond { constructor, mandatory },
+        Stmts block { constructor }
+    }
+};
+
+node For {
+    children {
+        Expr startExpr { constructor, mandatory },
+        Expr stopExpr { constructor, mandatory },
+        Expr stepExpr { constructor },
+        Stmts block { constructor }
+    },
+    attributes {
+        string loopVar { constructor, mandatory }
+    }
+};
+
+node GlobDecl {
+    children {
+        IDs dims { constructor }
+    },
+    attributes {
+        Type type { constructor },
+        string name { constructor, mandatory }
+    }
+};
+
+node GlobDef {
+    children {
+        Exprs dims { constructor },
+        Expr init { constructor }
+    },
+    attributes {
+        Type type { constructor },
+        string name { constructor, mandatory },
+        bool isExport { constructor }
+    }
+};
+
+node Params {
+    children {
+        IDs dims { constructor },
+        Params next { constructor }
+    },
+    attributes {
+        Type type { constructor },
+        string name { constructor, mandatory }
+    }
+};
+
+node VarDecls {
+    children {
+        Exprs dims { constructor },
+        Expr init { constructor },
+        VarDecls next { constructor }
+    },
+    attributes {
+        Type type { constructor },
+        string name { constructor, mandatory }
+    }
+};
