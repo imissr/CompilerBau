@@ -13,8 +13,10 @@
 #include "global/globals.h"
 
 static node_st *parseresult = NULL;
+// c method that generated from flex to get the next token
 extern int yylex();
 int yyerror(char *errname);
+// pointer to the input file
 extern FILE *yyin;
 void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 
@@ -24,6 +26,7 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 %union {
  char               *id;
  int                 cint;
+ //changed that from float to double cause float are 64 bit
  double              cflt;
  enum BinOpType     cbinop;
  node_st             *node;
@@ -192,6 +195,7 @@ static void OpenInput(void)
 }
 
 // Only run the scanner and print one token per line (option --tokens).
+// yylex -> flex generate that method to get the next token -> bision genrate yyparse to parse it
 void SPprintTokens(void)
 {
     int token;
