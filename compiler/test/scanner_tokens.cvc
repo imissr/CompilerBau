@@ -1,0 +1,14 @@
+// keywords and identifiers
+int float bool void if else while do for return extern export true false
+integer iff If a_1
+( ) { } [ ] , ;
+- + * / % <= < >= > == != && || ! =
+/* multi line ** comment
+   with // and /* inside **/ after /**/ x
+0 42 2147483647 -2147483648 a-1
+0xFF 0Xff 017 0b101 0x7fffffff
+1.5 1. .5 1e10 2.5E-3 01.5 3.14
+# 100 "header.h" 1
+y
+#line 7
+z

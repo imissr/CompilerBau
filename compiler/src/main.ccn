@@ -108,7 +108,8 @@ nodeset Init = Expr | {ArrExpr};
 
 // Nodes you want to be able to link to from your symbol table.
 // -> which kinds of nodes is a variable allowed to point to example int g; -> g -> GlobalDef
-nodeset Link = {Param, VarDecl, GlobalDef, GlobalDec, For, Ids};
+// -> a function call points to its function: FunDef, or FunDec if it is extern
+nodeset Link = {Param, VarDecl, GlobalDef, GlobalDec, For, Ids, FunDef, FunDec};
 
 
 // Type ⇒ BasicType , BasicType ⇒ bool | int | float
@@ -403,7 +404,8 @@ node FunCall {
     },
 
     attributes {
-        string name { constructor }
+        string name { constructor },
+        Link decl                                  // the called function, NULL until context analysis sets it
     }
 };
 
