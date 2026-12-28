@@ -85,8 +85,8 @@ Keep traversal implementations in `compiler/src/`; generated stubs under
 Run the supplied demo inputs:
 
 ```bash
-./build/compiler/civicc compiler/test/test1.cvc
-./build/compiler/civicc compiler/test/test2.cvc
+./build/compiler/civicc compiler/test/parser/test1.cvc
+./build/compiler/civicc compiler/test/parser/test2.cvc
 ```
 
 For Assignment 2, use `--strength-reduction-max N` (or `-r N`) to expand

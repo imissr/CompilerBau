@@ -2,51 +2,13 @@ cmake_minimum_required(VERSION 3.13)
 
 project(civicc VERSION 1.0 LANGUAGES C)
 
-set(TEST_DIR "${CMAKE_CURRENT_LIST_DIR}/../tests/public")
-set(COMPILER "${CMAKE_CURRENT_BINARY_DIR}/civicc")
 set(PALM_LINK_STATIC OFF)
 
 option(DISABLE_ASAN "Disable address sanitizer")
 
-# Run the supplied public suite through the compiler-aware test runner.
+# The tests are registered in test/CMakeLists.txt and its subfolders.
 enable_testing()
-foreach(TEST_GROUP basic nested_funs arrays)
-    add_test(NAME "${TEST_GROUP}"
-        COMMAND bash "${CMAKE_CURRENT_LIST_DIR}/test/run.bash" "${COMPILER}" "${TEST_GROUP}"
-        WORKING_DIRECTORY "${TEST_DIR}")
-endforeach()
-
-add_test(NAME strength_reduction
-    COMMAND "${CMAKE_COMMAND}"
-        "-DCOMPILER=$<TARGET_FILE:civicc>"
-        "-DTEST_DIR=${CMAKE_CURRENT_LIST_DIR}/test"
-        -P "${CMAKE_CURRENT_LIST_DIR}/test/check_strength_reduction.cmake"
-)
-
-foreach(ASSIGNMENT2_CASE operator_counts root_without_counts super_strength_reduction cli)
-    add_test(NAME "assignment2.${ASSIGNMENT2_CASE}"
-        COMMAND "${CMAKE_COMMAND}"
-            "-DCOMPILER=$<TARGET_FILE:civicc>"
-            "-DTEST_DIR=${CMAKE_CURRENT_LIST_DIR}/test"
-            "-DCASE=${ASSIGNMENT2_CASE}"
-            -P "${CMAKE_CURRENT_LIST_DIR}/test/check_assignment2.cmake")
-endforeach()
-
-foreach(SCANNER_CASE tokens errors unclosed_comment)
-    add_test(NAME "milestone1.${SCANNER_CASE}"
-        COMMAND "${CMAKE_COMMAND}"
-            "-DCOMPILER=$<TARGET_FILE:civicc>"
-            "-DTEST_DIR=${CMAKE_CURRENT_LIST_DIR}/test"
-            "-DCASE=${SCANNER_CASE}"
-            -P "${CMAKE_CURRENT_LIST_DIR}/test/check_scanner.cmake")
-endforeach()
-
-add_test(NAME assignment4.parser_compatibility
-    COMMAND "${CMAKE_COMMAND}"
-        "-DCOMPILER=$<TARGET_FILE:civicc>"
-        "-DTEST_DIR=${CMAKE_CURRENT_LIST_DIR}/test"
-        -P "${CMAKE_CURRENT_LIST_DIR}/test/check_parser_compatibility.cmake"
-)
+add_subdirectory(test)
 
 find_package(BISON REQUIRED)
 find_package(FLEX REQUIRED)

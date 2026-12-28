@@ -67,7 +67,7 @@ Set the maximum integer factor with `--strength-reduction-max N` (short form
 from the repository root:
 
 ```bash
-./build/compiler/civicc --strength-reduction-max 4 compiler/test/super_strength_reduction.cvc
+./build/compiler/civicc --strength-reduction-max 4 compiler/test/strength_reduction/super_strength_reduction.cvc
 ```
 
 This additionally rewrites `3 * k` to `(k + k) + k` and `k * 4` to
@@ -105,8 +105,8 @@ The statistics are omitted if counting has not run yet, for example when
 printing at the parser breakpoint:
 
 ```bash
-./build/compiler/civicc -b SPdoScanParse compiler/test/test1.cvc
-./build/compiler/civicc -b CountOperators compiler/test/test1.cvc
+./build/compiler/civicc -b SPdoScanParse compiler/test/parser/test1.cvc
+./build/compiler/civicc -b CountOperators compiler/test/parser/test1.cvc
 ```
 
 ### Run the Assignment 2 regressions
@@ -129,7 +129,7 @@ counts are available. The full public CiviC suites (`basic`, `nested_funs`, and
 Run identifier counting on the earlier statement-only examples from the repository root:
 
 ```bash
-./build/compiler/civicc -b CountIdentifiers compiler/test/test1.cvc
+./build/compiler/civicc -b CountIdentifiers compiler/test/parser/test1.cvc
 ctest --test-dir build/compiler -R '^assignment4\.parser_compatibility$' --output-on-failure
 ```
 
@@ -145,7 +145,7 @@ extension. `--tokens` (short form `-t`) only runs the scanner and prints one
 token per line with its position:
 
 ```bash
-./build/compiler/civicc --tokens compiler/test/scanner_tokens.cvc
+./build/compiler/civicc --tokens compiler/test/scanner/scanner_tokens.cvc
 ctest --test-dir build/compiler -R '^milestone1\.' --output-on-failure
 ```
 
