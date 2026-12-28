@@ -25,7 +25,7 @@ RUN_FUNCTIONAL=1 \
 ctest --test-dir build/compiler -R '^basic$' --output-on-failure
 ```
 
-CTest uses `compiler/test/run.bash`, which accepts the compiler path and
+CTest uses `compiler/test/public/run.bash`, which accepts the compiler path and
 returns a failing status when test cases fail. `public/run.bash` is retained
 as supplied with the test distribution. Small demonstration inputs remain
 in `compiler/test/`.

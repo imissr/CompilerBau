@@ -65,7 +65,7 @@ Token mit Position aus. Vom Wurzelverzeichnis des Repositorys aus:
 
 ```bash
 make -C compiler debug
-./build/compiler/civicc --tokens compiler/test/scanner_tokens.cvc
+./build/compiler/civicc --tokens compiler/test/scanner/scanner_tokens.cvc
 ```
 
 ## Tests
@@ -81,7 +81,7 @@ ctest --test-dir build/compiler -R '^milestone1\.' --output-on-failure
 | `milestone1.unclosed_comment` | nicht geschlossener Kommentar |
 
 Die Eingaben und erwarteten Ausgaben liegen als `scanner_*.cvc` und
-`scanner_*.expected` in `compiler/test/`.
+`scanner_*.expected` in `compiler/test/scanner/`.
 
 Zusätzlich lief der Scanner einmalig über die 64 `.cvc`-Dateien aus `tests/public`
 und `course`, jeweils nach `cpp`. Der einzige Scannerfehler trat in
