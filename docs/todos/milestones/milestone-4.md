@@ -22,21 +22,21 @@
 `milestone-3.md` as well.
 
 ## 0. Done so far
-- [x] Assignments and simple expressions (operators only inside brackets)
+- [x] Assignments
 - [x] `While`
 - [x] `block`: `{ ... }`, `{ }` or a single statement, reusable for `if`, `do` and `for`
 - [x] Test that reads a `.cvc` file, prints it and compares the output
 
 ## 1. Expressions
-- [ ] Operators without brackets: `a + b * c`. Precedence and associativity as in C,
+- [x] Operators without brackets: `a + b * c`. Precedence and associativity as in C,
       with `%left` / `%right`, from weak to strong:
       `||`, `&&`, `== !=`, `< <= > >=`, `+ -`, `* / %`, unary `- !` and casts
-- [ ] `!=`: the rule `binop` has no `NE` yet
-- [ ] Brackets around any expression: `(a)`
-- [ ] `Monop`: `-x`, `!b`
-- [ ] `NUM_MIN` (2147483648): only valid directly after a unary minus
-- [ ] `Cast`: `(int) x`
-- [ ] `Exprs` and `FunCall`: `f()`, `f(a, b)`
+- [x] `!=`: the rule `binop` has no `NE` yet
+- [x] Brackets around any expression: `(a)`
+- [x] `Monop`: `-x`, `!b`
+- [x] `NUM_MIN` (2147483648): only valid directly after a unary minus
+- [x] `Cast`: `(int) x`
+- [x] `Exprs` and `FunCall`: `f()`, `f(a, b)`
 
 ## 2. Statements
 - [ ] `ProcCall`: `f(a);`
@@ -84,8 +84,8 @@
 - [ ] `AddLocToNode` for all nodes, the context analysis needs the positions
 
 ## 7. Tests
-- [ ] `bison` reports no conflicts. Set `-Werror=conflicts-sr,conflicts-rr` so that
-      the build fails if there are any
+- [x] The build fails on a grammar conflict: `-Werror=conflicts-sr -Werror=conflicts-rr`
+      in `compiler/CMakeLists.txt`
 - [ ] All files in `tests/public/*/check_success/` are parsed (27 files)
 - [ ] Also all files in `functional/` and `combined_*/`
 - [ ] Rejected with a syntax error, in `tests/public/basic/check_error/`: `empty`,
