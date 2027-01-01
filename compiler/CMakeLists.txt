@@ -33,6 +33,8 @@ bison_target(
     "${CMAKE_CURRENT_BINARY_DIR}/parser.c"
     DEFINES_FILE "${CMAKE_CURRENT_BINARY_DIR}/parser.h"
     VERBOSE
+    # a conflict in the grammar is an error, not only a warning
+    COMPILE_FLAGS "-Werror=conflicts-sr -Werror=conflicts-rr"
 )
 
 flex_target(

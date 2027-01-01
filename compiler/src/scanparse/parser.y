@@ -28,7 +28,7 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
  int                 cint;
  //changed that from float to double cause float are 64 bit
  double              cflt;
- enum BinOpType     cbinop;
+ enum BasicType      cbasictype;
  node_st             *node;
 }
 
@@ -39,10 +39,12 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 %token MINUS PLUS STAR SLASH PERCENT LE LT GE GT EQ NE OR AND
 %token TRUEVAL FALSEVAL LET
 
+%token CURLY_L CURLY_R NOT WHILE
+%token INTTYPE FLOATTYPE BOOLTYPE
+
 // scanned already, but not used by the grammar yet
-%token CURLY_L CURLY_R SQUARE_L SQUARE_R NOT
-%token INTTYPE FLOATTYPE BOOLTYPE VOIDTYPE
-%token IF ELSE WHILE DO FOR RETURN EXTERN EXPORT
+%token SQUARE_L SQUARE_R VOIDTYPE
+%token IF ELSE DO FOR RETURN EXTERN EXPORT
 // 2147483648: only valid directly after MINUS, the value is already INT_MIN
 %token <cint> NUM_MIN
 
@@ -52,7 +54,18 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 
 %type <node> intval floatval boolval constant expr
 %type <node> stmts stmt block assign varlet program
-%type <cbinop> binop
+%type <node> arguments exprs
+%type <cbasictype> basictype
+
+// Precedence and associativity as in C: every line is stronger than the one above.
+// %left: a - b - c is (a - b) - c
+%left OR
+%left AND
+%left EQ NE
+%left LT LE GT GE
+%left PLUS MINUS
+%left STAR SLASH PERCENT
+%right UNARY   // no real token, only the level for the unary and ! and for casts
 
 %start program
 
@@ -118,6 +131,9 @@ varlet: ID
         ;
 
 
+// bison resolves the grouping with the precedence list above. The operators have to
+// stand directly in these rules, in a separate rule they would have no precedence.
+// function like ASTvarare generated from cocunut. It creates the node for a function call, like f(a, b) arguemtns starts at 3 and 1 is the id 
 expr: constant
       {
         $$ = $1;
@@ -125,13 +141,130 @@ expr: constant
     | ID
       {
         $$ = ASTvar(NULL, $1);  // NULL: no array indices
+        AddLocToNode($$, &@$, &@$);
       }
-    | BRACKET_L expr[left] binop[type] expr[right] BRACKET_R
+    | ID BRACKET_L arguments BRACKET_R
       {
-        $$ = ASTbinop( $left, $right, $type);
-        AddLocToNode($$, &@left, &@right);
+        $$ = ASTfuncall($3, $1);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | BRACKET_L expr BRACKET_R
+      {
+        $$ = $2;  // the brackets are not needed in the tree it shows the grouping itself
+      }
+    | BRACKET_L basictype BRACKET_R expr %prec UNARY
+      {
+        $$ = ASTcast($4, $2);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | MINUS expr %prec UNARY
+      {
+        $$ = ASTmonop($2, MO_neg);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | MINUS NUM_MIN
+      {
+        $$ = ASTnum($2);  // -2147483648, the value is negative already
+        AddLocToNode($$, &@$, &@$);
+      }
+    | NOT expr %prec UNARY
+      {
+        $$ = ASTmonop($2, MO_not);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | expr OR expr
+      {
+        $$ = ASTbinop($1, $3, BO_or);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | expr AND expr
+      {
+        $$ = ASTbinop($1, $3, BO_and);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | expr EQ expr
+      {
+        $$ = ASTbinop($1, $3, BO_eq);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | expr NE expr
+      {
+        $$ = ASTbinop($1, $3, BO_ne);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | expr LT expr
+      {
+        $$ = ASTbinop($1, $3, BO_lt);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | expr LE expr
+      {
+        $$ = ASTbinop($1, $3, BO_le);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | expr GT expr
+      {
+        $$ = ASTbinop($1, $3, BO_gt);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | expr GE expr
+      {
+        $$ = ASTbinop($1, $3, BO_ge);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | expr PLUS expr
+      {
+        $$ = ASTbinop($1, $3, BO_add);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | expr MINUS expr
+      {
+        $$ = ASTbinop($1, $3, BO_sub);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | expr STAR expr
+      {
+        $$ = ASTbinop($1, $3, BO_mul);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | expr SLASH expr
+      {
+        $$ = ASTbinop($1, $3, BO_div);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | expr PERCENT expr
+      {
+        $$ = ASTbinop($1, $3, BO_mod);
+        AddLocToNode($$, &@$, &@$);
       }
     ;
+
+// arguments of a function call, can be empty: f()
+arguments: %empty
+           {
+             $$ = NULL;
+           }
+         | exprs
+           {
+             $$ = $1;
+           }
+         ;
+
+// one or more expressions, separated by commas
+exprs: expr
+       {
+         $$ = ASTexprs($1, NULL);
+       }
+     | expr COMMA exprs
+       {
+         $$ = ASTexprs($1, $3);
+       }
+     ;
+
+basictype: BOOLTYPE   { $$ = BT_bool; }
+         | INTTYPE    { $$ = BT_int; }
+         | FLOATTYPE  { $$ = BT_float; }
+         ;
 
 constant: floatval
           {
@@ -150,38 +283,28 @@ constant: floatval
 floatval: FLOAT
            {
              $$ = ASTfloat($1);
+             AddLocToNode($$, &@$, &@$);
            }
          ;
 
 intval: NUM
         {
           $$ = ASTnum($1);
+          AddLocToNode($$, &@$, &@$);
         }
       ;
 
 boolval: TRUEVAL
          {
            $$ = ASTbool(true);
+           AddLocToNode($$, &@$, &@$);
          }
        | FALSEVAL
          {
            $$ = ASTbool(false);
+           AddLocToNode($$, &@$, &@$);
          }
        ;
-
-binop: PLUS      { $$ = BO_add; }
-     | MINUS     { $$ = BO_sub; }
-     | STAR      { $$ = BO_mul; }
-     | SLASH     { $$ = BO_div; }
-     | PERCENT   { $$ = BO_mod; }
-     | LE        { $$ = BO_le; }
-     | LT        { $$ = BO_lt; }
-     | GE        { $$ = BO_ge; }
-     | GT        { $$ = BO_gt; }
-     | EQ        { $$ = BO_eq; }
-     | OR        { $$ = BO_or; }
-     | AND       { $$ = BO_and; }
-     ;
 
 %%
 
