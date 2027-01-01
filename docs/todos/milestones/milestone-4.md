@@ -70,8 +70,8 @@
       syntax error in CiviC
 - [ ] Put the test files in `operator_counts/`, `strength_reduction/`, `parser/` and
       `printer/` inside a function and adapt the expected output
-- [ ] `RenameIdentifiers` (`compiler/src/demo/`) only renames `Var` and `VarLet`, so
-      declarations and uses no longer match. Extend or remove the demo
+- [x] `RenameIdentifiers` (`compiler/src/demo/`) renames declarations as well, so they
+      still match their uses
 - [ ] `assignment4.parser_compatibility` tests statement-only programs and its script
       is missing. Remove the test or replace it
 
