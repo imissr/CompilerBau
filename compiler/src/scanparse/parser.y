@@ -51,7 +51,7 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 %token <id> ID
 
 %type <node> intval floatval boolval constant expr
-%type <node> stmts stmt assign varlet program
+%type <node> stmts stmt block assign varlet program
 %type <cbinop> binop
 
 %start program
@@ -82,6 +82,25 @@ stmts: stmt stmts
 stmt: assign
        {
          $$ = $1;
+       }
+     | WHILE BRACKET_L expr BRACKET_R block
+       {
+         $$ = ASTwhile($3, $5);
+       }
+       ;
+
+// body of a loop: { ... }, { } or a single statement without braces
+block: CURLY_L stmts CURLY_R
+       {
+         $$ = $2;
+       }
+     | CURLY_L CURLY_R
+       {
+         $$ = NULL;  // empty block
+       }
+     | stmt
+       {
+         $$ = ASTstmts($1, NULL);
        }
        ;
 

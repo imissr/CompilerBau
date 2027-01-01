@@ -1,0 +1,16 @@
+while (true) {
+    x = 1;
+}
+while (false) {
+}
+while (b) {
+    x = 2;
+}
+a = 1;
+while (b) {
+    while (true) {
+        y = 2;
+    }
+    z = 3;
+}
+c = 4;

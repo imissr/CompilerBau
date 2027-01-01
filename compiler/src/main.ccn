@@ -14,7 +14,10 @@ start phase RootPhase {
 // only the nodes that print.c handles so far, all other nodes are just passed through
 traversal Print {
     uid = PRT,
-    nodes = { Program, Stmts, Assign, Binop, VarLet, Var, Num, Float, Bool }
+    nodes = { Program, Stmts, Assign, While, Binop, VarLet, Var, Num, Float, Bool },
+    travdata {
+        int indent
+    }
 };
 
 traversal CountOperators {

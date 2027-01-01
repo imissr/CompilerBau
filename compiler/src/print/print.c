@@ -10,7 +10,51 @@
 #include "ccngen/ccn.h"
 #include "ccngen/ast.h"
 #include "ccngen/trav.h"
+#include "ccngen/trav_data.h"
 #include "palm/dbug.h"
+
+// number of spaces per nesting level
+#define INDENT_WIDTH 4
+
+/**
+ * @fn PRTinit
+ * Runs before the traversal: we start at the outermost level.
+ */
+void PRTinit(void)
+{
+    DATA_PRT_GET()->indent = 0;
+}
+
+/**
+ * @fn PRTfini
+ * Runs after the traversal: nothing to clean up.
+ */
+void PRTfini(void)
+{
+}
+
+/**
+ * Prints the spaces at the start of a line, depending on the nesting level.
+ */
+static void print_indent(void)
+{
+    printf("%*s", DATA_PRT_GET()->indent * INDENT_WIDTH, "");
+}
+
+/**
+ * Prints a block in braces, its statements are one level deeper.
+ * An empty block is NULL. There is no newline after the closing brace,
+ * because do { ... } while (...); continues on the same line.
+ */
+static void print_block(node_st *stmts)
+{
+    printf("{\n");
+    DATA_PRT_GET()->indent++;
+    TRAVopt(stmts);
+    DATA_PRT_GET()->indent--;
+    print_indent();
+    printf("}");
+}
 
 node_st *PRTprogram(node_st *node)
 {
@@ -39,6 +83,7 @@ node_st *PRTstmts(node_st *node)
  */
 node_st *PRTassign(node_st *node)
 {
+    print_indent();
 
     if (ASSIGN_LET(node) != NULL) {
         TRAVlet(node);
@@ -49,6 +94,20 @@ node_st *PRTassign(node_st *node)
     printf( ";\n");
 
 
+    return node;
+}
+
+/**
+ * @fn PRTwhile
+ */
+node_st *PRTwhile(node_st *node)
+{
+    print_indent();
+    printf("while (");
+    TRAVcond(node);
+    printf(") ");
+    print_block(WHILE_BLOCK(node));
+    printf("\n");
     return node;
 }
 
