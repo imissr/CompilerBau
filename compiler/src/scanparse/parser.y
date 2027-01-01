@@ -19,6 +19,7 @@ int yyerror(char *errname);
 // pointer to the input file
 extern FILE *yyin;
 void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
+static enum RetType to_ret_type(enum BasicType type);
 
 
 %}
@@ -40,11 +41,10 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 %token TRUEVAL FALSEVAL LET
 
 %token CURLY_L CURLY_R NOT WHILE IF ELSE DO FOR RETURN
-%token INTTYPE FLOATTYPE BOOLTYPE
+%token INTTYPE FLOATTYPE BOOLTYPE VOIDTYPE EXTERN EXPORT
 
 // scanned already, but not used by the grammar yet
-%token SQUARE_L SQUARE_R VOIDTYPE
-%token EXTERN EXPORT
+%token SQUARE_L SQUARE_R
 // 2147483648: only valid directly after MINUS, the value is already INT_MIN
 %token <cint> NUM_MIN
 
@@ -53,7 +53,9 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 %token <id> ID
 
 %type <node> intval floatval boolval constant expr
-%type <node> stmts stmt block assign varlet program
+%type <node> decls decl fundef funheader funbody localfundefs
+%type <node> parameters params param globaldef vardecl init
+%type <node> stmts stmt block assign varlet
 %type <node> arguments exprs funcall step
 %type <cbasictype> basictype
 
@@ -77,26 +79,180 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 
 %%
 
-program: stmts
+program: decls
          {
-          // added a wrapper  to our old statment only programs inside a synthetic function  so we get : Program → Decls → FunDef → FunBody → Stmts 
-          // TODO : make the parser and lexer support the new ast 
-           node_st *header = ASTfunheader(NULL, RT_void, STRcpy("_statement_program"));
-           node_st *body = ASTfunbody(NULL, NULL, $1);
-           node_st *function = ASTfundef(header, body, false);
-           parseresult = ASTprogram(ASTdecls(function, NULL));
+           parseresult = ASTprogram($1);
+           AddLocToNode(parseresult, &@$, &@$);
          }
          ;
 
-stmts: stmt stmts
+// one or more declarations: an empty file is a syntax error
+decls: decl
+       {
+         $$ = ASTdecls($1, NULL);
+         AddLocToNode($$, &@$, &@$);
+       }
+     | decl decls
+       {
+         $$ = ASTdecls($1, $2);
+         AddLocToNode($$, &@$, &@$);
+       }
+     ;
+
+// everything that can stand outside of a function
+decl: fundef
+      {
+        $$ = $1;
+      }
+    | EXPORT fundef
+      {
+        $$ = $2;
+        FUNDEF_EXPORT($$) = true;
+        AddLocToNode($$, &@$, &@$);
+      }
+    | globaldef
+      {
+        $$ = $1;
+      }
+    | EXPORT globaldef
+      {
+        $$ = $2;
+        GLOBALDEF_EXPORT($$) = true;
+        AddLocToNode($$, &@$, &@$);
+      }
+    | EXTERN funheader SEMICOLON
+      {
+        $$ = ASTfundec($2);
+        AddLocToNode($$, &@$, &@$);
+      }
+    | EXTERN basictype ID SEMICOLON
+      {
+        $$ = ASTglobaldec(NULL, $2, $3);  // NULL: no array sizes
+        AddLocToNode($$, &@$, &@$);
+      }
+    ;
+
+// used for global and for local functions, export is added in decl
+fundef: funheader CURLY_L funbody CURLY_R
         {
-          $$ = ASTstmts($1, $2);
+          $$ = ASTfundef($1, $3, false);
+          AddLocToNode($$, &@$, &@$);
         }
-      | stmt
+      ;
+
+// int f(int a, float b). There is no own rule for the return type: after "int" the
+// parser would have to know already if a function or a variable follows, but it only
+// sees that after the name: int f( or int x;
+funheader: basictype ID BRACKET_L parameters BRACKET_R
+           {
+             $$ = ASTfunheader($4, to_ret_type($1), $2);
+             AddLocToNode($$, &@$, &@$);
+           }
+         | VOIDTYPE ID BRACKET_L parameters BRACKET_R
+           {
+             $$ = ASTfunheader($4, RT_void, $2);
+             AddLocToNode($$, &@$, &@$);
+           }
+         ;
+
+// parameters of a function, can be empty: f()
+parameters: %empty
+            {
+              $$ = NULL;
+            }
+          | params
+            {
+              $$ = $1;
+            }
+          ;
+
+// one or more parameters, separated by commas
+params: param
         {
-          $$ = ASTstmts($1, NULL);
+          $$ = ASTparams($1, NULL);
+          AddLocToNode($$, &@$, &@$);
         }
-        ;
+      | param COMMA params
+        {
+          $$ = ASTparams($1, $3);
+          AddLocToNode($$, &@$, &@$);
+        }
+      ;
+
+param: basictype ID
+       {
+         $$ = ASTparam(NULL, $1, $2);  // NULL: no array sizes
+         AddLocToNode($$, &@$, &@$);
+       }
+     ;
+
+// variables, then local functions, then statements, all optional.
+// Every variable is put in front of the body that follows it. With a separate list
+// for the variables there is a conflict: after "int" the parser cannot know yet if
+// the list goes on (int x;) or if the local functions start (int f() { })
+funbody: vardecl funbody
+         {
+           $$ = $2;
+           FUNBODY_DECLS($$) = ASTvardecls($1, FUNBODY_DECLS($$));
+           AddLocToNode(FUNBODY_DECLS($$), &@1, &@1);
+           AddLocToNode($$, &@$, &@$);
+         }
+       | localfundefs stmts
+         {
+           $$ = ASTfunbody(NULL, $1, $2);
+           AddLocToNode($$, &@$, &@$);
+         }
+       ;
+
+localfundefs: %empty
+              {
+                $$ = NULL;
+              }
+            | fundef localfundefs
+              {
+                $$ = ASTfundefs($1, $2);
+                AddLocToNode($$, &@$, &@$);
+              }
+            ;
+
+// variable outside of a function: int x; or int x = 5;
+globaldef: basictype ID init SEMICOLON
+           {
+             $$ = ASTglobaldef(NULL, $3, $1, $2, false);  // NULL: no array sizes
+             AddLocToNode($$, &@$, &@$);
+           }
+         ;
+
+// variable inside of a function, looks the same but is another node
+vardecl: basictype ID init SEMICOLON
+         {
+           $$ = ASTvardecl(NULL, $3, $1, $2);  // NULL: no array sizes
+           AddLocToNode($$, &@$, &@$);
+         }
+       ;
+
+// optional first value of a variable: the "= 5" in int x = 5;
+init: %empty
+      {
+        $$ = NULL;
+      }
+    | LET expr
+      {
+        $$ = $2;
+      }
+    ;
+
+// zero or more statements
+stmts: %empty
+       {
+         $$ = NULL;
+       }
+     | stmt stmts
+       {
+         $$ = ASTstmts($1, $2);
+         AddLocToNode($$, &@$, &@$);
+       }
+     ;
 
 stmt: assign
        {
@@ -160,13 +316,10 @@ block: CURLY_L stmts CURLY_R
        {
          $$ = $2;
        }
-     | CURLY_L CURLY_R
-       {
-         $$ = NULL;  // empty block
-       }
      | stmt
        {
          $$ = ASTstmts($1, NULL);
+         AddLocToNode($$, &@$, &@$);
        }
        ;
 
@@ -379,6 +532,23 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc)
     NODE_BCOL(node) = loc_b->first_column;
     NODE_ELINE(node) = loc_e->last_line;
     NODE_ECOL(node) = loc_e->last_column;
+}
+
+// The return type of a function has its own enum, because it can also be void.
+static enum RetType to_ret_type(enum BasicType type)
+{
+    switch (type) {
+    case BT_bool:
+        return RT_bool;
+    case BT_int:
+        return RT_int;
+    case BT_float:
+        return RT_float;
+    case BT_NULL:
+        break;
+    }
+    DBUG_ASSERT(false, "unknown basic type detected!");
+    return RT_NULL;
 }
 
 int yyerror(char *error)

@@ -1,31 +1,33 @@
-// function call as a statement
-f();
-f(a, b + 1);
+void test() {
+    // function call as a statement
+    f();
+    f(a, b + 1);
 
-// if without and with else
-if (a) x = 1;
-if (a) { x = 1; y = 2; } else { x = 3; }
-if (a) { } else x = 1;
+    // if without and with else
+    if (a) x = 1;
+    if (a) { x = 1; y = 2; } else { x = 3; }
+    if (a) { } else x = 1;
 
-// the else belongs to the innermost if
-if (a) if (b) x = 1; else x = 2;
-if (a) { if (b) x = 1; } else x = 2;
-if (a) while (b) if (c) x = 1; else x = 2;
+    // the else belongs to the innermost if
+    if (a) if (b) x = 1; else x = 2;
+    if (a) { if (b) x = 1; } else x = 2;
+    if (a) while (b) if (c) x = 1; else x = 2;
 
-// else if
-if (a) x = 1; else if (b) x = 2; else x = 3;
+    // else if
+    if (a) x = 1; else if (b) x = 2; else x = 3;
 
-// do while
-do { x = x + 1; } while (x < 10);
-do f(); while (a);
-do { } while (a);
-do while (a) x = 1; while (b);
+    // do while
+    do { x = x + 1; } while (x < 10);
+    do f(); while (a);
+    do { } while (a);
+    do while (a) x = 1; while (b);
 
-// for, with and without step
-for (int i = 0, 10) f(i);
-for (int i = 0, n * 2, 2) { x = x + i; }
-for (int i = 10, 0, -1) { }
+    // for, with and without step
+    for (int i = 0, 10) f(i);
+    for (int i = 0, n * 2, 2) { x = x + i; }
+    for (int i = 10, 0, -1) { }
 
-// return
-return;
-return a + b;
+    // return
+    return;
+    return a + b;
+}

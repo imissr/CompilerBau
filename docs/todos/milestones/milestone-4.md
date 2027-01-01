@@ -47,16 +47,16 @@
 - [x] `For`: `for (int i = 0, 10, 2)`, the step is optional, only `int` is allowed
 
 ## 3. Declarations and functions
-- [ ] Types: `BasicType` and `RetType` (with `void`)
-- [ ] `VarDecl`: `int x = 5;`, the initialiser is optional
-- [ ] `FunHeader`, `Params`, `Param`: `int f(int a, float b)`
-- [ ] `FunBody`: variables, then local functions, then statements, all optional.
+- [x] Types: `BasicType` and `RetType` (with `void`)
+- [x] `VarDecl`: `int x = 5;`, the initialiser is optional
+- [x] `FunHeader`, `Params`, `Param`: `int f(int a, float b)`
+- [x] `FunBody`: variables, then local functions, then statements, all optional.
       Conflict risk: `int x;` and `int f() { }` start with the same tokens
-- [ ] `FunDef`: with and without `export`
-- [ ] `FunDec`: `extern void f(int a);`
-- [ ] `GlobalDef`: `export` and initialiser are optional
-- [ ] `GlobalDec`: `extern int x;`
-- [ ] `Program`: one or more declarations, an empty file is an error
+- [x] `FunDef`: with and without `export`
+- [x] `FunDec`: `extern void f(int a);`
+- [x] `GlobalDef`: `export` and initialiser are optional
+- [x] `GlobalDec`: `extern int x;`
+- [x] `Program`: one or more declarations, an empty file is an error
 
 ## 4. Arrays (figure 7)
 - [ ] `VarDecl` and `GlobalDef`: `int[2, n + 1] a`, sizes are expressions
@@ -66,14 +66,14 @@
       `1 + [0]` is a syntax error
 
 ## 5. Remove the old statement-only programs
-- [ ] Remove the wrapper `_statement_program`: `a = 1;` outside of a function is a
+- [x] Remove the wrapper `_statement_program`: `a = 1;` outside of a function is a
       syntax error in CiviC
-- [ ] Put the test files in `operator_counts/`, `strength_reduction/`, `parser/` and
+- [x] Put the test files in `operator_counts/`, `strength_reduction/`, `parser/` and
       `printer/` inside a function and adapt the expected output
 - [x] `RenameIdentifiers` (`compiler/src/demo/`) renames declarations as well, so they
       still match their uses
-- [ ] `assignment4.parser_compatibility` tests statement-only programs and its script
-      is missing. Remove the test or replace it
+- [x] `assignment4.parser_compatibility` is replaced by the `milestone4.*` tests in
+      `compiler/test/parser/`: valid programs are accepted, wrong ones rejected
 
 ## 6. Errors and positions
 - [ ] Better messages with `%define parse.error verbose`:
@@ -88,7 +88,7 @@
       in `compiler/CMakeLists.txt`
 - [ ] All files in `tests/public/*/check_success/` are parsed (27 files)
 - [ ] Also all files in `functional/` and `combined_*/`
-- [ ] Rejected with a syntax error, in `tests/public/basic/check_error/`: `empty`,
+- [x] Rejected with a syntax error, in `tests/public/basic/check_error/`: `empty`,
       `export_extern_fun`, `global_statement`, `invalid_for_loop_type`,
       `invalid_statements`
 - [ ] The scanner still rejects `integer_out_of_range` and `unterminated_comment`

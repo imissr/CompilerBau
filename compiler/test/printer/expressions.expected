@@ -1,4 +1,4 @@
-void _statement_program() {
+void test() {
     p = (a || (b && (c == (d < (e + (f * -g))))));
     p = ((((((-g * f) + e) < d) == c) && b) || a);
     l = ((a - b) - c);

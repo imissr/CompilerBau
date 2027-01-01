@@ -1,0 +1,59 @@
+extern int counter;
+extern void printInt(int val);
+extern float scanFloat();
+int a;
+export bool ready = true;
+float ratio = (1.5 * (float) 2);
+
+void empty() {
+}
+
+int add(int x, int y) {
+    return (x + y);
+}
+
+bool isZero(float x) {
+    return (x == 0.0);
+}
+
+float half(int x, float factor, bool round) {
+    float y = factor;
+
+    return y;
+}
+
+void variables() {
+    int x;
+    bool b = false;
+}
+
+export int main() {
+    int x = 1;
+    int y;
+
+    int inner(int z) {
+        void deeper() {
+            x = z;
+        }
+
+        deeper();
+        return z;
+    }
+
+    void second() {
+    }
+
+    y = inner(x);
+    printInt(y);
+    return 0;
+}
+
+int onlyLocal() {
+    int f() {
+        return 1;
+    }
+
+    return f();
+}
+
+int b = 2;

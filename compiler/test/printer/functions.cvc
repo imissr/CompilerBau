@@ -1,0 +1,43 @@
+// other files
+extern int counter;
+extern void printInt(int val);
+extern float scanFloat();
+
+// global variables
+int a;
+export bool ready = true;
+float ratio = 1.5 * (float) 2;
+
+// functions: empty, with parameters, every return type
+void empty() { }
+int add(int x, int y) { return x + y; }
+bool isZero(float x) { return x == 0.0; }
+float half(int x, float factor, bool round) { float y = factor; return y; }
+
+// only variables
+void variables() { int x; bool b = false; }
+
+// variables, local functions and statements. A local function starts with the same
+// tokens as a variable
+export int main() {
+    int x = 1;
+    int y;
+    int inner(int z) {
+        void deeper() { x = z; }
+        deeper();
+        return z;
+    }
+    void second() { }
+    y = inner(x);
+    printInt(y);
+    return 0;
+}
+
+// local functions without variables before them
+int onlyLocal() {
+    int f() { return 1; }
+    return f();
+}
+
+// the same name for a function and a variable
+int b = 2;

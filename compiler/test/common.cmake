@@ -16,8 +16,8 @@ function(run_compiler source)
     string(REGEX REPLACE "Sum of integers: [0-9-]+\n" "" output "${output}")
     string(REGEX REPLACE "// Arithmetic operators[^\n]*\n" "" output "${output}")
     string(REGEX REPLACE "[ \t\r]" "" output "${output}")
-    # The parser wraps statement-only programs in this function (see parser.y).
-    string(REGEX REPLACE "^void_statement_program\\(\\){\n(.*)}\n$" "\\1" output "${output}")
+    # The test programs consist of this one function, only its statements are compared.
+    string(REGEX REPLACE "^voidtest\\(\\){\n(.*)}\n$" "\\1" output "${output}")
     set(expressions "${output}" PARENT_SCOPE)
 endfunction()
 

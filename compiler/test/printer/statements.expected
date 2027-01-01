@@ -1,4 +1,4 @@
-void _statement_program() {
+void test() {
     f();
     f(a, (b + 1));
     if (a) {

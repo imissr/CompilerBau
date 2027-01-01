@@ -1,13 +1,15 @@
-// simple loop, written on one line
-while (true) { x = 1; }
+void test() {
+    // simple loop, written on one line
+    while (true) { x = 1; }
 
-// empty block
-while (false) { }
+    // empty block
+    while (false) { }
 
-// single statement without braces
-while (b) x = 2;
+    // single statement without braces
+    while (b) x = 2;
 
-// nested loops
-a = 1;
-while (b) { while (true) { y = 2; } z = 3; }
-c = 4;
+    // nested loops
+    a = 1;
+    while (b) { while (true) { y = 2; } z = 3; }
+    c = 4;
+}

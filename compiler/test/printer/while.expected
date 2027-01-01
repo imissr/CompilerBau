@@ -1,4 +1,4 @@
-void _statement_program() {
+void test() {
     while (true) {
         x = 1;
     }

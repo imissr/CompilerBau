@@ -122,21 +122,25 @@ From `compiler/test/`, use `../../build/compiler` as the test directory instead.
 The regressions cover both reduction passes, factor limits, invalid arguments,
 all five operator counts, nested expressions, zero counts, and printing before
 counts are available. The full public CiviC suites (`basic`, `nested_funs`, and
-`arrays`) require language features beyond the starter parser and currently fail.
+`arrays`) need arrays and later milestones and currently fail.
 
 ## Assignment 4.1
 
-Run identifier counting on the earlier statement-only examples from the repository root:
+Run identifier counting on an example from the repository root:
 
 ```bash
 ./build/compiler/civicc -b CountIdentifiers compiler/test/parser/test1.cvc
-ctest --test-dir build/compiler -R '^assignment4\.parser_compatibility$' --output-on-failure
 ```
 
-The starter parser wraps these statements in a synthetic `void` function named
-`_statement_program`, producing `Program → Decls → FunDef → FunBody → Stmts`.
-This keeps the examples compatible with the new AST. Parsing full CiviC
-declarations, functions, and control flow remains future work.
+## Milestone 4: parser
+
+The parser supports all of CiviC except arrays. Statements are only allowed inside
+of a function. The tests check that valid programs are accepted and wrong ones
+rejected with a syntax error:
+
+```bash
+ctest --test-dir build/compiler -R '^milestone4\.' --output-on-failure
+```
 
 ## Milestone 1: scanner
 
