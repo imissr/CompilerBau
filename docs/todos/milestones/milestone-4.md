@@ -39,12 +39,12 @@
 - [x] `Exprs` and `FunCall`: `f()`, `f(a, b)`
 
 ## 2. Statements
-- [ ] `ProcCall`: `f(a);`
-- [ ] `Return`: with and without an expression
-- [ ] `DoWhile`: `do block while (expr);`
-- [ ] `IfElse`: the `else` belongs to the innermost `if`. Solve this shift/reduce
+- [x] `ProcCall`: `f(a);`
+- [x] `Return`: with and without an expression
+- [x] `DoWhile`: `do block while (expr);`
+- [x] `IfElse`: the `else` belongs to the innermost `if`. Solve this shift/reduce
       conflict with `%prec`
-- [ ] `For`: `for (int i = 0, 10, 2)`, the step is optional, only `int` is allowed
+- [x] `For`: `for (int i = 0, 10, 2)`, the step is optional, only `int` is allowed
 
 ## 3. Declarations and functions
 - [ ] Types: `BasicType` and `RetType` (with `void`)

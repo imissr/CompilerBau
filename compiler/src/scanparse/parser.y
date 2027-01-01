@@ -39,12 +39,12 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 %token MINUS PLUS STAR SLASH PERCENT LE LT GE GT EQ NE OR AND
 %token TRUEVAL FALSEVAL LET
 
-%token CURLY_L CURLY_R NOT WHILE
+%token CURLY_L CURLY_R NOT WHILE IF ELSE DO FOR RETURN
 %token INTTYPE FLOATTYPE BOOLTYPE
 
 // scanned already, but not used by the grammar yet
 %token SQUARE_L SQUARE_R VOIDTYPE
-%token IF ELSE DO FOR RETURN EXTERN EXPORT
+%token EXTERN EXPORT
 // 2147483648: only valid directly after MINUS, the value is already INT_MIN
 %token <cint> NUM_MIN
 
@@ -54,7 +54,7 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 
 %type <node> intval floatval boolval constant expr
 %type <node> stmts stmt block assign varlet program
-%type <node> arguments exprs
+%type <node> arguments exprs funcall step
 %type <cbasictype> basictype
 
 // Precedence and associativity as in C: every line is stronger than the one above.
@@ -66,6 +66,12 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
 %left PLUS MINUS
 %left STAR SLASH PERCENT
 %right UNARY   // no real token, only the level for the unary and ! and for casts
+
+// if (a) if (b) x = 1; else x = 2;   ELSE is stronger than THEN, so the parser takes
+// the else for the inner if instead of finishing that if without an else
+// nonassoc = non-associative
+%nonassoc THEN   // no real token, only the level for an if without else
+%nonassoc ELSE
 
 %start program
 
@@ -96,13 +102,60 @@ stmt: assign
        {
          $$ = $1;
        }
+     | funcall SEMICOLON
+       {
+         $$ = ASTproccall($1);  // the result of the call is not used
+         AddLocToNode($$, &@$, &@$);
+       }
+     | IF BRACKET_L expr BRACKET_R block %prec THEN
+       {
+         $$ = ASTifelse($3, $5, NULL);  // NULL: no else
+         AddLocToNode($$, &@$, &@$);
+       }
+     | IF BRACKET_L expr BRACKET_R block ELSE block
+       {
+         $$ = ASTifelse($3, $5, $7);
+         AddLocToNode($$, &@$, &@$);
+       }
      | WHILE BRACKET_L expr BRACKET_R block
        {
          $$ = ASTwhile($3, $5);
+         AddLocToNode($$, &@$, &@$);
+       }
+     | DO block WHILE BRACKET_L expr BRACKET_R SEMICOLON
+       {
+         $$ = ASTdowhile($2, $5);
+         AddLocToNode($$, &@$, &@$);
+       }
+     | FOR BRACKET_L INTTYPE ID LET expr COMMA expr step BRACKET_R block
+       {
+         $$ = ASTfor($6, $8, $9, $11, $4);  // start, stop, step, block, variable
+         AddLocToNode($$, &@$, &@$);
+       }
+     | RETURN SEMICOLON
+       {
+         $$ = ASTreturn(NULL);
+         AddLocToNode($$, &@$, &@$);
+       }
+     | RETURN expr SEMICOLON
+       {
+         $$ = ASTreturn($2);
+         AddLocToNode($$, &@$, &@$);
        }
        ;
 
-// body of a loop: { ... }, { } or a single statement without braces
+// optional step of a for loop: the ", 2" in for (int i = 0, 10, 2)
+step: %empty
+      {
+        $$ = NULL;
+      }
+    | COMMA expr
+      {
+        $$ = $2;
+      }
+    ;
+
+// body of a loop or an if: { ... }, { } or a single statement without braces
 block: CURLY_L stmts CURLY_R
        {
          $$ = $2;
@@ -120,6 +173,7 @@ block: CURLY_L stmts CURLY_R
 assign: varlet LET expr SEMICOLON
         {
           $$ = ASTassign($1, $3);
+          AddLocToNode($$, &@$, &@$);
         }
         ;
 
@@ -133,7 +187,6 @@ varlet: ID
 
 // bison resolves the grouping with the precedence list above. The operators have to
 // stand directly in these rules, in a separate rule they would have no precedence.
-// function like ASTvarare generated from cocunut. It creates the node for a function call, like f(a, b) arguemtns starts at 3 and 1 is the id 
 expr: constant
       {
         $$ = $1;
@@ -143,10 +196,9 @@ expr: constant
         $$ = ASTvar(NULL, $1);  // NULL: no array indices
         AddLocToNode($$, &@$, &@$);
       }
-    | ID BRACKET_L arguments BRACKET_R
+    | funcall
       {
-        $$ = ASTfuncall($3, $1);
-        AddLocToNode($$, &@$, &@$);
+        $$ = $1;
       }
     | BRACKET_L expr BRACKET_R
       {
@@ -238,6 +290,15 @@ expr: constant
         AddLocToNode($$, &@$, &@$);
       }
     ;
+
+// f(a, b): inside an expression (x = f(a, b);) or as a statement (f(a, b);)
+// function like ASTvarare generated from cocunut. It creates the node for a function call, like f(a, b) arguemtns starts at 3 and 1 is the id 
+funcall: ID BRACKET_L arguments BRACKET_R
+         {
+           $$ = ASTfuncall($3, $1);
+           AddLocToNode($$, &@$, &@$);
+         }
+       ;
 
 // arguments of a function call, can be empty: f()
 arguments: %empty
