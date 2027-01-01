@@ -15,8 +15,9 @@ function(run_compiler source)
     string(REGEX REPLACE "// (Identifier occurrences|Identifiers and their counts:)[^\n]*\n" "" output "${output}")
     string(REGEX REPLACE "Sum of integers: [0-9-]+\n" "" output "${output}")
     string(REGEX REPLACE "// Arithmetic operators[^\n]*\n" "" output "${output}")
-    string(REGEX REPLACE "\\([0-9]+:[0-9]+(-[0-9]+)?\\)" "" output "${output}")
     string(REGEX REPLACE "[ \t\r]" "" output "${output}")
+    # The parser wraps statement-only programs in this function (see parser.y).
+    string(REGEX REPLACE "^void_statement_program\\(\\){\n(.*)}\n$" "\\1" output "${output}")
     set(expressions "${output}" PARENT_SCOPE)
 endfunction()
 

@@ -11,9 +11,7 @@ if(NOT "${result}" STREQUAL "0")
     message(FATAL_ERROR "Compiler failed (${result}):\n${output}\n${errors}")
 endif()
 
-# Ignore positions such as (1:1). Spaces are kept, the indentation is tested.
-string(REGEX REPLACE "\\([0-9]+:[0-9]+(-[0-9]+)?\\)" "" output "${output}")
-
+# Spaces are compared as well, the indentation is tested.
 file(READ "${TEST_DIR}/${CASE}.expected" expected)
 if(NOT "${output}" STREQUAL "${expected}")
     message(FATAL_ERROR "Unexpected output.\nExpected:\n${expected}\nActual:\n${output}")

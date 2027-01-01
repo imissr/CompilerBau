@@ -11,10 +11,15 @@ start phase RootPhase {
     }
 };
 
-// only the nodes that print.c handles so far, all other nodes are just passed through
+// prints the AST as CiviC code. VarDecls is not listed: it prints nothing itself,
+// its children are visited automatically
 traversal Print {
     uid = PRT,
-    nodes = { Program, Stmts, Assign, While, Binop, VarLet, Var, Num, Float, Bool },
+    nodes = { Program, Decls, FunHeader, FunDef, FunDec, GlobalDef, GlobalDec,
+              Params, Param, Ids, FunBody, FunDefs, VarDecl,
+              Stmts, Assign, ProcCall, IfElse, While, DoWhile, For, Return,
+              Binop, Monop, Cast, FunCall, Exprs, ArrExpr, Inits,
+              VarLet, Var, Num, Float, Bool },
     travdata {
         int indent
     }
@@ -49,7 +54,7 @@ phase Demo {
     actions {
         traversal RenameIdentifiers {
             uid = RI,
-            nodes = { Var, VarLet }
+            nodes = { Var, VarLet, VarDecl, GlobalDef, GlobalDec, Param, Ids, For }
         };
 
         traversal SumInts {

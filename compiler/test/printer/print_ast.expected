@@ -1,0 +1,86 @@
+extern int add(int a, int b);
+extern int zero();
+extern int ext;
+extern float[rows, cols] matrix;
+bool flag;
+export int answer = 42;
+export int[2] vec = [1, 2];
+
+void expressions() {
+    int i = 5;
+    float f = 3.0;
+    bool b;
+
+    i = (1 + (2 * 3));
+    i = ((i - 1) - -2);
+    i = ((i / 2) % 7);
+    i = -i;
+    i = -(-i);
+    i = -(-5);
+    i = -(i + 1);
+    i = -2147483648;
+    b = !!b;
+    b = ((i < 1) || (i >= 2));
+    b = ((i <= 1) && (i > 2));
+    b = ((i == 1) != false);
+    i = (int) (f + 0.1);
+    b = (bool) 1;
+    f = (float) i;
+    f = 1e-10;
+    f = 1e+20;
+    f = 123456789.0;
+    f = 0.3333333333333333;
+    f = -(-2.5);
+    i = add(1, zero());
+}
+
+void statements(int i) {
+    if ((i == 0)) {
+        if (true) {
+            i = 1;
+        }
+    } else {
+        i = 2;
+    }
+    if (true) {
+    }
+    while (false) {
+    }
+    do {
+        i = 3;
+    } while (false);
+    do {
+    } while (false);
+    for (int j = 0, 10) {
+        for (int k = j, 0, -1) {
+            zero();
+        }
+    }
+    add(i, 1);
+    return;
+}
+
+export float arrays(float[n, m] a, bool b) {
+    int[2, (n + 1)] x;
+    int[2, 2] y = [[1, 2], [3, 4]];
+    int[3] z = 7;
+
+    x[0, m] = z[z[1]];
+    return a[0, 0];
+}
+
+export int main() {
+    int x;
+
+    bool first() {
+        void innermost() {
+        }
+
+        return true;
+    }
+
+    void second() {
+    }
+
+    return 0;
+}
