@@ -62,37 +62,21 @@ static void print_block(node_st *content)
     printf("}");
 }
 
-static const char *basic_type_name(enum BasicType type)
+static const char *type_name(enum Type type)
 {
     switch (type) {
-    case BT_bool:
-        return "bool";
-    case BT_int:
-        return "int";
-    case BT_float:
-        return "float";
-    case BT_NULL:
-        break;
-    }
-    DBUG_ASSERT(false, "unknown basic type detected!");
-    return "";
-}
-
-static const char *ret_type_name(enum RetType type)
-{
-    switch (type) {
-    case RT_void:
+    case T_void:
         return "void";
-    case RT_bool:
+    case T_bool:
         return "bool";
-    case RT_int:
+    case T_int:
         return "int";
-    case RT_float:
+    case T_float:
         return "float";
-    case RT_NULL:
+    case T_NULL:
         break;
     }
-    DBUG_ASSERT(false, "unknown return type detected!");
+    DBUG_ASSERT(false, "unknown type detected!");
     return "";
 }
 
@@ -173,7 +157,7 @@ node_st *PRTdecls(node_st *node)
  */
 node_st *PRTfunheader(node_st *node)
 {
-    printf("%s %s(", ret_type_name(FUNHEADER_TYPE(node)), FUNHEADER_NAME(node));
+    printf("%s %s(", type_name(FUNHEADER_TYPE(node)), FUNHEADER_NAME(node));
     TRAVparams(node);
     printf(")");
     return node;
@@ -215,7 +199,7 @@ node_st *PRTglobaldef(node_st *node)
     if (GLOBALDEF_EXPORT(node)) {
         printf("export ");
     }
-    printf("%s", basic_type_name(GLOBALDEF_TYPE(node)));
+    printf("%s", type_name(GLOBALDEF_TYPE(node)));
     print_brackets(GLOBALDEF_DIMS(node));
     printf(" %s", GLOBALDEF_NAME(node));
     print_init(GLOBALDEF_INIT(node));
@@ -227,7 +211,7 @@ node_st *PRTglobaldef(node_st *node)
  */
 node_st *PRTglobaldec(node_st *node)
 {
-    printf("extern %s", basic_type_name(GLOBALDEC_TYPE(node)));
+    printf("extern %s", type_name(GLOBALDEC_TYPE(node)));
     print_brackets(GLOBALDEC_DIMS(node));
     printf(" %s;\n", GLOBALDEC_NAME(node));
     return node;
@@ -251,7 +235,7 @@ node_st *PRTparams(node_st *node)
  */
 node_st *PRTparam(node_st *node)
 {
-    printf("%s", basic_type_name(PARAM_TYPE(node)));
+    printf("%s", type_name(PARAM_TYPE(node)));
     print_brackets(PARAM_DIMS(node));
     printf(" %s", PARAM_NAME(node));
     return node;
@@ -308,7 +292,7 @@ node_st *PRTfundefs(node_st *node)
 node_st *PRTvardecl(node_st *node)
 {
     print_indent();
-    printf("%s", basic_type_name(VARDECL_TYPE(node)));
+    printf("%s", type_name(VARDECL_TYPE(node)));
     print_brackets(VARDECL_DIMS(node));
     printf(" %s", VARDECL_NAME(node));
     print_init(VARDECL_INIT(node));
@@ -521,7 +505,7 @@ node_st *PRTmonop(node_st *node)
  */
 node_st *PRTcast(node_st *node)
 {
-    printf("(%s) ", basic_type_name(CAST_TYPE(node)));
+    printf("(%s) ", type_name(CAST_TYPE(node)));
     TRAVexpr(node);
     return node;
 }

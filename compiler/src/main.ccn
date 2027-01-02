@@ -114,25 +114,24 @@ nodeset Stmt = {Assign, ProcCall, IfElse, While, DoWhile, For, Return};
 // array values are only allowed as initialiser thats why ArrExpr is not part of Expr
 nodeset Init = Expr | {ArrExpr};
 
-// Nodes you want to be able to link to from your symbol table.
-// -> which kinds of nodes is a variable allowed to point to example int g; -> g -> GlobalDef
-// -> a function call points to its function: FunDef, or FunDec if it is extern
+// Nodes a symbol table entry can link to, see Entry
+// -> where the name is declared, example int g; -> entry g -> GlobalDef
+// -> the entry of a function points to its FunDef, or FunDec if it is extern
 nodeset Link = {Param, VarDecl, GlobalDef, GlobalDec, For, Ids, FunDef, FunDec};
 
 
-// Type ⇒ BasicType , BasicType ⇒ bool | int | float
-enum BasicType {
-    prefix = BT,
-    values {
-        bool ,int ,float
-    }
+// one enum for all types: variables, parameters, casts and the return type of functions
+// void is only possible as return type, the grammar of the parser rejects it everywhere else
+enum Type {
+    prefix = T,
+    values { void, bool, int, float }
 };
 
-
-// RetType ⇒ void | BasicType
-enum RetType {                   
-    prefix = RT,
-    values { void, bool, int, float }
+// what a symbol table entry stands for
+// variables and functions share one table, but int f; and void f() { } may exist side by side
+enum EntryKind {
+    prefix = EK,
+    values { var, fun }
 };
 
 
@@ -140,7 +139,8 @@ enum RetType {
 // programm hold a list of delceration
 root node Program {
     children {
-        Decls decls { constructor, mandatory }
+        Decls decls { constructor, mandatory },
+        SymbolTable table                       // the global scope, NULL until context analysis
     },
 
     // operator counts are stored on the root check assignment2 and our new root is program
@@ -172,7 +172,7 @@ node FunHeader {
     },
 
     attributes {
-        RetType type  { constructor },            // return type, can be void
+        Type type  { constructor },            // return type, can be void
         string name { constructor }
     }
 };
@@ -182,7 +182,8 @@ node FunHeader {
 node FunDef { 
     children{
         FunHeader header { constructor, mandatory }, 
-        FunBody body { constructor, mandatory } // it must have a body 
+        FunBody body { constructor, mandatory }, // it must have a body 
+        SymbolTable table                        // parameters, local variables and local functions, NULL until context analysis
     },
     attributes{   
         bool export { constructor }
@@ -205,7 +206,7 @@ node GlobalDef{
         Init init { constructor }    // optional, scalar or array value
     },
     attributes{
-        BasicType type { constructor },
+        Type type { constructor },
         string name { constructor },
         bool export { constructor }
     }
@@ -218,7 +219,7 @@ node GlobalDec{
         Ids dims { constructor }     // array size identifiers, NULL for scalars
     },
     attributes{
-        BasicType type { constructor },
+        Type type { constructor },
         string name { constructor }
     }
 };
@@ -239,7 +240,7 @@ node Param {
     },
 
     attributes {
-        BasicType type  { constructor },
+        Type type  { constructor },
         string name { constructor }
     }
 };
@@ -273,7 +274,7 @@ node VarDecl {
     },
 
     attributes {
-        BasicType type  { constructor },
+        Type type  { constructor },
         string name { constructor }
     }
 };
@@ -400,7 +401,7 @@ node Cast {
     },
 
     attributes {
-        BasicType type { constructor }
+        Type type { constructor }
     }
 };
 
@@ -413,7 +414,7 @@ node FunCall {
 
     attributes {
         string name { constructor },
-        Link decl                                  // the called function, NULL until context analysis sets it
+        Entry entry                                // the called function, NULL until context analysis sets it
     }
 };
 
@@ -447,7 +448,7 @@ nodeset Vars {
 
     attributes {
         string name,
-        Link decl
+        Entry entry          // the variable in the symbol table, NULL until context analysis sets it
     }
 };
 
@@ -488,5 +489,38 @@ node Float {
 node Bool {
     attributes {
         bool val { constructor }
+    }
+};
+
+/*** Symbol table ***/
+
+// one table per scope: one for Program (level 0) and one for each FunDef
+node SymbolTable {
+    children {
+        Entry entries                       // linked list, in the order of declaration, can be empty
+    },
+
+    attributes {
+        int level { constructor },          // 0 = global, every nested function is one higher
+        SymbolTable parent { constructor }  // table of the scope around it, NULL for the global one
+    }
+};
+
+// one name in a symbol table, a variable or a function
+// type can only be void for a function
+node Entry {
+    children {
+        Entry next
+    },
+
+    attributes {
+        string name { constructor },
+        EntryKind kind { constructor },
+        Type type { constructor },       // type of the variable or return type of the function
+        int level { constructor },          // level of the table it belongs to
+        Link decl { constructor },          // where it is declared
+        int offset,                         // variables only: position in the table, functions are not counted
+        int dims,                           // variables only: number of array dimensions, 0 for scalars
+        int params                          // functions only: number of parameters
     }
 };

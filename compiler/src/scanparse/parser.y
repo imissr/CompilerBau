@@ -19,7 +19,6 @@ int yyerror(const char *errname);
 // pointer to the input file
 extern FILE *yyin;
 void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
-static enum RetType to_ret_type(enum BasicType type);
 
 
 %}
@@ -29,7 +28,7 @@ static enum RetType to_ret_type(enum BasicType type);
  int                 cint;
  //changed that from float to double cause float are 64 bit
  double              cflt;
- enum BasicType      cbasictype;
+ enum Type           ctype;
  node_st             *node;
 }
 
@@ -64,7 +63,7 @@ static enum RetType to_ret_type(enum BasicType type);
 %type <node> indices sizenames ids arrayinit arrayvalue arrayvalues
 %type <node> stmts stmt block assign varlet
 %type <node> arguments exprs funcall step
-%type <cbasictype> basictype
+%type <ctype> basictype
 
 // Precedence and associativity as in C: every line is stronger than the one above.
 // %left: a - b - c is (a - b) - c
@@ -157,12 +156,12 @@ fundef: funheader CURLY_L funbody CURLY_R
 // sees that after the name: int f( or int x;
 funheader: basictype ID BRACKET_L parameters BRACKET_R
            {
-             $$ = ASTfunheader($4, to_ret_type($1), $2);
+             $$ = ASTfunheader($4, $1, $2);
              AddLocToNode($$, &@$, &@$);
            }
          | VOIDTYPE ID BRACKET_L parameters BRACKET_R
            {
-             $$ = ASTfunheader($4, RT_void, $2);
+             $$ = ASTfunheader($4, T_void, $2);
              AddLocToNode($$, &@$, &@$);
            }
          ;
@@ -579,9 +578,9 @@ exprs: expr
        }
      ;
 
-basictype: BOOLTYPE   { $$ = BT_bool; }
-         | INTTYPE    { $$ = BT_int; }
-         | FLOATTYPE  { $$ = BT_float; }
+basictype: BOOLTYPE   { $$ = T_bool; }
+         | INTTYPE    { $$ = T_int; }
+         | FLOATTYPE  { $$ = T_float; }
          ;
 
 constant: floatval
@@ -635,23 +634,6 @@ void AddLocToNode(node_st *node, void *begin_loc, void *end_loc)
     NODE_BCOL(node) = loc_b->first_column;
     NODE_ELINE(node) = loc_e->last_line;
     NODE_ECOL(node) = loc_e->last_column;
-}
-
-// The return type of a function has its own enum, because it can also be void.
-static enum RetType to_ret_type(enum BasicType type)
-{
-    switch (type) {
-    case BT_bool:
-        return RT_bool;
-    case BT_int:
-        return RT_int;
-    case BT_float:
-        return RT_float;
-    case BT_NULL:
-        break;
-    }
-    DBUG_ASSERT(false, "unknown basic type detected!");
-    return RT_NULL;
 }
 
 int yyerror(const char *error)
