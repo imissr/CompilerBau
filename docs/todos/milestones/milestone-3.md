@@ -76,8 +76,8 @@ A node that is not in the list is passed through and its function is never calle
 - [x] Own `CMakeLists.txt`, plus `add_subdirectory(printer)` in `compiler/test/CMakeLists.txt`
 - [x] `print_ast.c`: builds an AST with every node by hand and prints it, works without
       the parser. Expected output: `print_ast.expected`
-- [ ] One `.cvc` and one `.expected` file per group (expressions, statements, functions, arrays)
-- [ ] Round trip: print the program, compile the output again, print it again.
+- [x] One `.cvc` and one `.expected` file per group (expressions, statements, functions, arrays)
+- [x] Round trip: print the program, compile the output again, print it again.
       Both outputs have to be the same. Use `-b SPdoScanParse`, because the names with
       `__` of the demo are not valid in CiviC
 - [x] Print the AST right after parsing: `civicc -b SPdoScanParse file.cvc`

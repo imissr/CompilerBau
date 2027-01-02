@@ -40,11 +40,9 @@ static enum RetType to_ret_type(enum BasicType type);
 %token MINUS PLUS STAR SLASH PERCENT LE LT GE GT EQ NE OR AND
 %token TRUEVAL FALSEVAL LET
 
-%token CURLY_L CURLY_R NOT WHILE IF ELSE DO FOR RETURN
+%token CURLY_L CURLY_R SQUARE_L SQUARE_R NOT WHILE IF ELSE DO FOR RETURN
 %token INTTYPE FLOATTYPE BOOLTYPE VOIDTYPE EXTERN EXPORT
 
-// scanned already, but not used by the grammar yet
-%token SQUARE_L SQUARE_R
 // 2147483648: only valid directly after MINUS, the value is already INT_MIN
 %token <cint> NUM_MIN
 
@@ -55,6 +53,7 @@ static enum RetType to_ret_type(enum BasicType type);
 %type <node> intval floatval boolval constant expr
 %type <node> decls decl fundef funheader funbody localfundefs
 %type <node> parameters params param globaldef vardecl init
+%type <node> indices sizenames ids arrayinit arrayvalue arrayvalues
 %type <node> stmts stmt block assign varlet
 %type <node> arguments exprs funcall step
 %type <cbasictype> basictype
@@ -130,6 +129,11 @@ decl: fundef
         $$ = ASTglobaldec(NULL, $2, $3);  // NULL: no array sizes
         AddLocToNode($$, &@$, &@$);
       }
+    | EXTERN basictype sizenames ID SEMICOLON
+      {
+        $$ = ASTglobaldec($3, $2, $4);
+        AddLocToNode($$, &@$, &@$);
+      }
     ;
 
 // used for global and for local functions, export is added in decl
@@ -184,6 +188,11 @@ param: basictype ID
          $$ = ASTparam(NULL, $1, $2);  // NULL: no array sizes
          AddLocToNode($$, &@$, &@$);
        }
+     | basictype sizenames ID
+       {
+         $$ = ASTparam($2, $1, $3);
+         AddLocToNode($$, &@$, &@$);
+       }
      ;
 
 // variables, then local functions, then statements, all optional.
@@ -215,10 +224,15 @@ localfundefs: %empty
               }
             ;
 
-// variable outside of a function: int x; or int x = 5;
+// variable outside of a function: int x; or int x = 5; or int[3] a = [1, 2, 3];
 globaldef: basictype ID init SEMICOLON
            {
              $$ = ASTglobaldef(NULL, $3, $1, $2, false);  // NULL: no array sizes
+             AddLocToNode($$, &@$, &@$);
+           }
+         | basictype indices ID arrayinit SEMICOLON
+           {
+             $$ = ASTglobaldef($2, $4, $1, $3, false);
              AddLocToNode($$, &@$, &@$);
            }
          ;
@@ -227,6 +241,11 @@ globaldef: basictype ID init SEMICOLON
 vardecl: basictype ID init SEMICOLON
          {
            $$ = ASTvardecl(NULL, $3, $1, $2);  // NULL: no array sizes
+           AddLocToNode($$, &@$, &@$);
+         }
+       | basictype indices ID arrayinit SEMICOLON
+         {
+           $$ = ASTvardecl($2, $4, $1, $3);
            AddLocToNode($$, &@$, &@$);
          }
        ;
@@ -241,6 +260,70 @@ init: %empty
         $$ = $2;
       }
     ;
+
+// expressions in square brackets: the sizes in int[2, n + 1] a; and the indices in a[i, j]
+indices: SQUARE_L exprs SQUARE_R
+         {
+           $$ = $2;
+         }
+       ;
+
+// names in square brackets: int[n, m] a as a parameter or after extern. The array
+// exists already, so n and m are new variables that get its sizes
+sizenames: SQUARE_L ids SQUARE_R
+           {
+             $$ = $2;
+           }
+         ;
+
+// one or more names, separated by commas
+ids: ID
+     {
+       $$ = ASTids(NULL, $1);
+       AddLocToNode($$, &@$, &@$);
+     }
+   | ID COMMA ids
+     {
+       $$ = ASTids($3, $1);
+       AddLocToNode($$, &@1, &@1);
+     }
+   ;
+
+// optional first value of an array: = [1, 2] or = 5 (all elements are 5)
+arrayinit: %empty
+           {
+             $$ = NULL;
+           }
+         | LET arrayvalue
+           {
+             $$ = $2;
+           }
+         ;
+
+// not part of expr: [1, 2] is only allowed here, 1 + [2] is a syntax error
+arrayvalue: expr
+            {
+              $$ = $1;
+            }
+          | SQUARE_L arrayvalues SQUARE_R
+            {
+              $$ = ASTarrexpr($2);
+              AddLocToNode($$, &@$, &@$);
+            }
+          ;
+
+// one or more array values, separated by commas. They can be arrays again: [[1, 2], [3, 4]]
+arrayvalues: arrayvalue
+             {
+               $$ = ASTinits($1, NULL);
+               AddLocToNode($$, &@$, &@$);
+             }
+           | arrayvalue COMMA arrayvalues
+             {
+               $$ = ASTinits($1, $3);
+               AddLocToNode($$, &@$, &@$);
+             }
+           ;
 
 // zero or more statements
 stmts: %empty
@@ -335,6 +418,11 @@ varlet: ID
           $$ = ASTvarlet(NULL, $1);  // NULL: no array indices
           AddLocToNode($$, &@1, &@1);
         }
+      | ID indices
+        {
+          $$ = ASTvarlet($2, $1);
+          AddLocToNode($$, &@$, &@$);
+        }
         ;
 
 
@@ -347,6 +435,11 @@ expr: constant
     | ID
       {
         $$ = ASTvar(NULL, $1);  // NULL: no array indices
+        AddLocToNode($$, &@$, &@$);
+      }
+    | ID indices
+      {
+        $$ = ASTvar($2, $1);
         AddLocToNode($$, &@$, &@$);
       }
     | funcall

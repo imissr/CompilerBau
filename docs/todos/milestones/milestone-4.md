@@ -59,10 +59,10 @@
 - [x] `Program`: one or more declarations, an empty file is an error
 
 ## 4. Arrays (figure 7)
-- [ ] `VarDecl` and `GlobalDef`: `int[2, n + 1] a`, sizes are expressions
-- [ ] `Param` and `GlobalDec`: `int[n, m] a`, sizes are identifiers
-- [ ] `Var` and `VarLet` with indices: `a[i, j]`
-- [ ] `ArrExpr`: `[[1, 2], [3, 4]]`, only as initialiser of an array.
+- [x] `VarDecl` and `GlobalDef`: `int[2, n + 1] a`, sizes are expressions
+- [x] `Param` and `GlobalDec`: `int[n, m] a`, sizes are identifiers
+- [x] `Var` and `VarLet` with indices: `a[i, j]`
+- [x] `ArrExpr`: `[[1, 2], [3, 4]]`, only as initialiser of an array.
       `1 + [0]` is a syntax error
 
 ## 5. Remove the old statement-only programs
@@ -86,13 +86,13 @@
 ## 7. Tests
 - [x] The build fails on a grammar conflict: `-Werror=conflicts-sr -Werror=conflicts-rr`
       in `compiler/CMakeLists.txt`
-- [ ] All files in `tests/public/*/check_success/` are parsed (27 files)
-- [ ] Also all files in `functional/` and `combined_*/`
+- [x] All files in `tests/public/*/check_success/` are parsed (27 files)
+- [x] Also all files in `functional/` and `combined_*/`
 - [x] Rejected with a syntax error, in `tests/public/basic/check_error/`: `empty`,
       `export_extern_fun`, `global_statement`, `invalid_for_loop_type`,
       `invalid_statements`
-- [ ] The scanner still rejects `integer_out_of_range` and `unterminated_comment`
-- [ ] Round trip: print a program, parse the output again, print it again. Both
+- [x] The scanner still rejects `integer_out_of_range` and `unterminated_comment`
+- [x] Round trip: print a program, parse the output again, print it again. Both
       outputs have to be the same
 
 Not part of this milestone, but of the later checks: `undefined_var`,

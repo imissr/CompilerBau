@@ -14,4 +14,8 @@ void test() {
     literalSubtract = (7 - 7);
     addition = (k + 2);
     division = (k / 2);
+    arrayLeft = 2 * a[f()];
+    arrayRight = a[f()] * 2;
+    arraySubtract = a[i] - a[j];
+    arrayIndex[2 * k] = a[2 * k];
 }

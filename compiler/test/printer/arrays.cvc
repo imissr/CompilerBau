@@ -1,0 +1,28 @@
+// array from another file: the sizes are names
+extern int[n] vector;
+extern float[rows, cols] matrix;
+extern void show(int[len] a);
+
+// global arrays: the sizes are expressions
+int[10] numbers;
+export float[2, 3] table = [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]];
+bool[4] flags = true;
+
+int sum(int[n] a, float[x, y] b, int c) {
+    int result = 0;
+    for (int i = 0, n) result = result + a[i];
+    return result;
+}
+
+export int main() {
+    int size = 2;
+    int[size, size * 2 + 1] local;
+    int[3] single = [1 + 2, sum(vector, matrix, 1), vector[0]];
+    int[2, 2, 1] deep = [[[1], [2]], [[3], [4]]];
+
+    // array elements on both sides, indices are expressions
+    local[0, size - 1] = numbers[9];
+    numbers[numbers[0] + 1] = -local[1, 0] * 2;
+    if (flags[0] && !flags[1]) numbers[0] = (int) table[1, 2];
+    return numbers[0] - numbers[1];
+}

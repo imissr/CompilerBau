@@ -22,6 +22,10 @@ node_st *SSRbinop(node_st *node)
     if (NODE_TYPE(constant) != NT_NUM || NODE_TYPE(variable) != NT_VAR) {
         return node;
     }
+    /* No array elements: 3 * a[f()] would call f three times. */
+    if (VAR_INDICES(variable) != NULL) {
+        return node;
+    }
 
     int factor = NUM_VAL(constant);
     /* The preceding StrengthReduction traversal already handles factor 2. */

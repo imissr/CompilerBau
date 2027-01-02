@@ -13,4 +13,5 @@ void test() {
     boolLeft = (3 * true);
     boolRight = (true * 3);
     nested = ((3 * k) + (k * 4));
+    array = 3 * a[f()];
 }

@@ -13,3 +13,7 @@ __subtract=0;
 __literalSubtract=0;
 __addition=(__k+2);
 __division=(__k/2);
+__arrayLeft=(2*__a[f()]);
+__arrayRight=(__a[f()]*2);
+__arraySubtract=(__a[__i]-__a[__j]);
+__arrayIndex[(__k+__k)]=__a[(__k+__k)];

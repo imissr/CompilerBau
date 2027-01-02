@@ -24,6 +24,9 @@ node_st *OSbinop(node_st *node)
     if (BINOP_OP(node) == BO_sub) {
         if ((NODE_TYPE(BINOP_LEFT(node)) == NT_VAR) &&
             (NODE_TYPE(BINOP_RIGHT(node)) == NT_VAR) &&
+            /* a[i] - a[j]: same name, but not the same value */
+            (VAR_INDICES(BINOP_LEFT(node)) == NULL) &&
+            (VAR_INDICES(BINOP_RIGHT(node)) == NULL) &&
             STReq(VAR_NAME(BINOP_LEFT(node)), VAR_NAME(BINOP_RIGHT(node)))) {
             node = CCNfree(node);
             node = ASTnum(0);

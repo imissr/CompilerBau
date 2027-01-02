@@ -4,7 +4,7 @@ if(CASE STREQUAL "super_strength_reduction")
     run_compiler(super_strength_reduction.cvc --strength-reduction-max 4)
     file(READ "${TEST_DIR}/super_strength_reduction.expected" expected)
     expect_expressions("${expected}")
-    expect_counts(3 0 15 0 0)
+    expect_counts(3 0 16 0 0)
 
     # Both CLI spellings include the limit and leave the next factor alone.
     run_compiler(super_strength_reduction.cvc -r 3)

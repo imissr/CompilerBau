@@ -12,3 +12,4 @@ __expressionRight=((__k+1)*3);
 __boolLeft=(3*true);
 __boolRight=(true*3);
 __nested=(((__k+__k)+__k)+(((__k+__k)+__k)+__k));
+__array=(3*__a[f()]);

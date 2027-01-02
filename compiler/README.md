@@ -122,7 +122,7 @@ From `compiler/test/`, use `../../build/compiler` as the test directory instead.
 The regressions cover both reduction passes, factor limits, invalid arguments,
 all five operator counts, nested expressions, zero counts, and printing before
 counts are available. The full public CiviC suites (`basic`, `nested_funs`, and
-`arrays`) need arrays and later milestones and currently fail.
+`arrays`) need later milestones and currently fail.
 
 ## Assignment 4.1
 
@@ -134,7 +134,7 @@ Run identifier counting on an example from the repository root:
 
 ## Milestone 4: parser
 
-The parser supports all of CiviC except arrays. Statements are only allowed inside
+The parser supports all of CiviC, including arrays. Statements are only allowed inside
 of a function. The tests check that valid programs are accepted and wrong ones
 rejected with a syntax error:
 

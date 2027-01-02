@@ -1,6 +1,6 @@
 # Milestone 3: print a program and compare it with the expected output.
 # New test: add NAME.cvc and NAME.expected, then add NAME to this list.
-foreach(PRINTER_CASE while expressions statements functions)
+foreach(PRINTER_CASE while expressions statements functions arrays)
     add_test(NAME "milestone3.${PRINTER_CASE}"
         COMMAND "${CMAKE_COMMAND}"
             "-DCOMPILER=$<TARGET_FILE:civicc>"
