@@ -158,6 +158,15 @@ FLOATNUM   ({DIGIT}+"."{DIGIT}*|"."{DIGIT}+){EXPONENT}?|{DIGIT}+{EXPONENT}
  /* ---- whitespace ---- */
 [ \t\r\f\v]+|\n            { /* skip */ }
 
+ /* ---- end of the file ----
+    No rule matches here, so update_location has not run. */
+<<EOF>>                    { yylloc.first_line = yylloc.last_line = next_line;
+                             yylloc.first_column = yylloc.last_column = next_col;
+                             global.line = next_line;
+                             global.col = next_col;
+                             yyterminate();
+                           }
+
  /* ---- everything else ---- */
 .                          { lex_error("unexpected character"); }
 

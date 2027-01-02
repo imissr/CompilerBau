@@ -15,7 +15,7 @@
 static node_st *parseresult = NULL;
 // c method that generated from flex to get the next token
 extern int yylex();
-int yyerror(char *errname);
+int yyerror(const char *errname);
 // pointer to the input file
 extern FILE *yyin;
 void AddLocToNode(node_st *node, void *begin_loc, void *end_loc);
@@ -34,21 +34,29 @@ static enum RetType to_ret_type(enum BasicType type);
 }
 
 %locations
-%token-table   // names of the tokens (yytname) for SPprintTokens
+// error messages name the wrong token and, if there are only a few, the expected ones
+%require "3.6"
+%define parse.error detailed
+// without this, some tokens that would be fine are missing in the "expecting" part
+%define parse.lac full
 
-%token BRACKET_L BRACKET_R COMMA SEMICOLON
-%token MINUS PLUS STAR SLASH PERCENT LE LT GE GT EQ NE OR AND
-%token TRUEVAL FALSEVAL LET
-
-%token CURLY_L CURLY_R SQUARE_L SQUARE_R NOT WHILE IF ELSE DO FOR RETURN
-%token INTTYPE FLOATTYPE BOOLTYPE VOIDTYPE EXTERN EXPORT
+// The text in quotes is the name of the token in error messages and for --tokens.
+%token BRACKET_L "'('" BRACKET_R "')'" COMMA "','" SEMICOLON "';'"
+%token CURLY_L "'{'" CURLY_R "'}'" SQUARE_L "'['" SQUARE_R "']'"
+%token MINUS "'-'" PLUS "'+'" STAR "'*'" SLASH "'/'" PERCENT "'%'"
+%token LE "'<='" LT "'<'" GE "'>='" GT "'>'" EQ "'=='" NE "'!='"
+%token OR "'||'" AND "'&&'" NOT "'!'" LET "'='"
+%token TRUEVAL "'true'" FALSEVAL "'false'"
+%token INTTYPE "'int'" FLOATTYPE "'float'" BOOLTYPE "'bool'" VOIDTYPE "'void'"
+%token IF "'if'" ELSE "'else'" WHILE "'while'" DO "'do'" FOR "'for'" RETURN "'return'"
+%token EXTERN "'extern'" EXPORT "'export'"
 
 // 2147483648: only valid directly after MINUS, the value is already INT_MIN
-%token <cint> NUM_MIN
+%token <cint> NUM_MIN "'2147483648'"
 
-%token <cint> NUM
-%token <cflt> FLOAT
-%token <id> ID
+%token <cint> NUM "integer constant"
+%token <cflt> FLOAT "float constant"
+%token <id> ID "identifier"
 
 %type <node> intval floatval boolval constant expr
 %type <node> decls decl fundef funheader funbody localfundefs
@@ -562,10 +570,12 @@ arguments: %empty
 exprs: expr
        {
          $$ = ASTexprs($1, NULL);
+         AddLocToNode($$, &@$, &@$);
        }
      | expr COMMA exprs
        {
          $$ = ASTexprs($1, $3);
+         AddLocToNode($$, &@$, &@$);
        }
      ;
 
@@ -644,10 +654,10 @@ static enum RetType to_ret_type(enum BasicType type)
     return RT_NULL;
 }
 
-int yyerror(char *error)
+int yyerror(const char *error)
 {
-  CTI(CTI_ERROR, true, "line %d, col %d\nError parsing source code: %s\n",
-            global.line, global.col, error);
+  // the position of the last token that was read, this is the wrong one
+  CTI(CTI_ERROR, false, "line %d, col %d: %s", global.line, global.col, error);
   CTIabortOnError();
   return 0;
 }
@@ -670,7 +680,7 @@ void SPprintTokens(void)
     OpenInput();
     while ((token = yylex()) != 0) {
         printf("%d:%d %s", yylloc.first_line, yylloc.first_column,
-               yytname[YYTRANSLATE(token)]);
+               yysymbol_name(YYTRANSLATE(token)));
         switch (token) {
         case ID:
             printf(" %s", yylval.id);

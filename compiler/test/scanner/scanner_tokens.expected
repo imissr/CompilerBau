@@ -1,65 +1,65 @@
-2:1 INTTYPE
-2:5 FLOATTYPE
-2:11 BOOLTYPE
-2:16 VOIDTYPE
-2:21 IF
-2:24 ELSE
-2:29 WHILE
-2:35 DO
-2:38 FOR
-2:42 RETURN
-2:49 EXTERN
-2:56 EXPORT
-2:63 TRUEVAL
-2:68 FALSEVAL
-3:1 ID integer
-3:9 ID iff
-3:13 ID If
-3:16 ID a_1
-4:1 BRACKET_L
-4:3 BRACKET_R
-4:5 CURLY_L
-4:7 CURLY_R
-4:9 SQUARE_L
-4:11 SQUARE_R
-4:13 COMMA
-4:15 SEMICOLON
-5:1 MINUS
-5:3 PLUS
-5:5 STAR
-5:7 SLASH
-5:9 PERCENT
-5:11 LE
-5:14 LT
-5:16 GE
-5:19 GT
-5:21 EQ
-5:24 NE
-5:27 AND
-5:30 OR
-5:33 NOT
-5:35 LET
-7:30 ID after
-7:41 ID x
-8:1 NUM 0
-8:3 NUM 42
-8:6 NUM 2147483647
-8:17 MINUS
-8:18 NUM_MIN -2147483648
-8:29 ID a
-8:30 MINUS
-8:31 NUM 1
-9:1 NUM 255
-9:6 NUM 255
-9:11 NUM 15
-9:15 NUM 5
-9:21 NUM 2147483647
-10:1 FLOAT 1.5
-10:5 FLOAT 1
-10:8 FLOAT 0.5
-10:11 FLOAT 10000000000
-10:16 FLOAT 0.0025000000000000001
-10:23 FLOAT 1.5
-10:28 FLOAT 3.1400000000000001
-100:1 ID y
-7:1 ID z
+2:1 'int'
+2:5 'float'
+2:11 'bool'
+2:16 'void'
+2:21 'if'
+2:24 'else'
+2:29 'while'
+2:35 'do'
+2:38 'for'
+2:42 'return'
+2:49 'extern'
+2:56 'export'
+2:63 'true'
+2:68 'false'
+3:1 identifier integer
+3:9 identifier iff
+3:13 identifier If
+3:16 identifier a_1
+4:1 '('
+4:3 ')'
+4:5 '{'
+4:7 '}'
+4:9 '['
+4:11 ']'
+4:13 ','
+4:15 ';'
+5:1 '-'
+5:3 '+'
+5:5 '*'
+5:7 '/'
+5:9 '%'
+5:11 '<='
+5:14 '<'
+5:16 '>='
+5:19 '>'
+5:21 '=='
+5:24 '!='
+5:27 '&&'
+5:30 '||'
+5:33 '!'
+5:35 '='
+7:30 identifier after
+7:41 identifier x
+8:1 integer constant 0
+8:3 integer constant 42
+8:6 integer constant 2147483647
+8:17 '-'
+8:18 '2147483648' -2147483648
+8:29 identifier a
+8:30 '-'
+8:31 integer constant 1
+9:1 integer constant 255
+9:6 integer constant 255
+9:11 integer constant 15
+9:15 integer constant 5
+9:21 integer constant 2147483647
+10:1 float constant 1.5
+10:5 float constant 1
+10:8 float constant 0.5
+10:11 float constant 10000000000
+10:16 float constant 0.0025000000000000001
+10:23 float constant 1.5
+10:28 float constant 3.1400000000000001
+100:1 identifier y
+7:1 identifier z

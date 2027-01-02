@@ -136,7 +136,8 @@ Run identifier counting on an example from the repository root:
 
 The parser supports all of CiviC, including arrays. Statements are only allowed inside
 of a function. The tests check that valid programs are accepted and wrong ones
-rejected with a syntax error:
+rejected with a syntax error. The message names the position, the wrong token and, if
+there are at most four, the expected tokens:
 
 ```bash
 ctest --test-dir build/compiler -R '^milestone4\.' --output-on-failure
@@ -154,7 +155,7 @@ ctest --test-dir build/compiler -R '^milestone1\.' --output-on-failure
 ```
 
 `2147483648` becomes the token `NUM_MIN`, which the parser may only accept
-directly after a `MINUS`. The new tokens are not used by the grammar yet.
+directly after a `MINUS`.
 
 ## VS Code support
 For syntax highlighting of the CoCoNut DSL files (e.g. the `main.ccn` file), you can install the [nutcracker](https://github.com/CoCoNut-UvA/nutcracker/) extension from the Visual Studio Marketplace [here](https://marketplace.visualstudio.com/items?itemName=CoCoNut-UvA.nutcracker).

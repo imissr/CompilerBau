@@ -10,7 +10,7 @@ option(DISABLE_ASAN "Disable address sanitizer")
 enable_testing()
 add_subdirectory(test)
 
-find_package(BISON REQUIRED)
+find_package(BISON 3.6 REQUIRED)  # parser.y uses parse.error detailed
 find_package(FLEX REQUIRED)
 find_package(coconut QUIET CONFIG)
 if(NOT coconut_FOUND)

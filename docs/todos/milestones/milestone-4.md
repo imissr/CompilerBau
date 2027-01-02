@@ -6,7 +6,7 @@
 > free of shift/reduce and reduce/reduce conflicts and accept exactly the
 > language of the specification.
 
-**Status: open.** Goal: every valid CiviC program is parsed, everything else is rejected.
+**Status: done.** Goal: every valid CiviC program is parsed, everything else is rejected.
 
 ## Where
 
@@ -76,12 +76,12 @@
       `compiler/test/parser/`: valid programs are accepted, wrong ones rejected
 
 ## 6. Errors and positions
-- [ ] Better messages with `%define parse.error verbose`:
+- [x] Better messages with `%define parse.error detailed`:
       `unexpected ';', expecting ')'` instead of only `syntax error`
-- [ ] Readable token names: `%token SEMICOLON ";"`. This changes the output of
+- [x] Readable token names: `%token SEMICOLON "';'"`. This changes the output of
       `--tokens` and the `.expected` files in `scanner/`
-- [ ] Line and column in the message point to the wrong token itself
-- [ ] `AddLocToNode` for all nodes, the context analysis needs the positions
+- [x] Line and column in the message point to the wrong token itself
+- [x] `AddLocToNode` for all nodes, the context analysis needs the positions
 
 ## 7. Tests
 - [x] The build fails on a grammar conflict: `-Werror=conflicts-sr -Werror=conflicts-rr`

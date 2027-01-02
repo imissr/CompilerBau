@@ -18,7 +18,7 @@ CiviC compiler coursework using the CoCoNut framework.
 
 ## Build the compiler
 
-Install CMake (>= 3.13), a C compiler (GCC or Clang), Flex, and Bison (>= 3.0.4).
+Install CMake (>= 3.13), a C compiler (GCC or Clang), Flex, and Bison (>= 3.6).
 Graphviz is needed for AST images. Open a terminal in the repository root,
 `CompilerBau`, and run all commands below from there.
 

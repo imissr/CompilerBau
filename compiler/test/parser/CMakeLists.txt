@@ -18,3 +18,8 @@ endforeach()
 foreach(CASE empty export_extern_fun global_statement invalid_for_loop_type invalid_statements)
     add_parser_test("rejects_${CASE}" reject "${PUBLIC_ERRORS}/${CASE}.cvc")
 endforeach()
+
+# The error message names the wrong token and its position: NAME.cvc, NAME.expected.
+foreach(CASE missing_condition_bracket missing_semicolon end_of_file no_declaration)
+    add_parser_test("error_${CASE}" message "${CMAKE_CURRENT_LIST_DIR}/errors/${CASE}.cvc")
+endforeach()
