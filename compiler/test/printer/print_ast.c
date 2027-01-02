@@ -30,7 +30,7 @@ static node_st *init2(node_st *a, node_st *b) { return ASTarrexpr(ASTinits(a, AS
 static node_st *ids2(char *a, char *b) { return ASTids(ASTids(NULL, STRcpy(b)), STRcpy(a)); }
 static node_st *call(char *name, node_st *args) { return ASTfuncall(args, STRcpy(name)); }
 static node_st *set(char *name, node_st *expr) { return ASTassign(ASTvarlet(NULL, STRcpy(name)), expr); }
-static node_st *header(enum RetType type, char *name, node_st *params)
+static node_st *header(enum Type type, char *name, node_st *params)
 {
     return ASTfunheader(params, type, STRcpy(name));
 }
@@ -66,9 +66,9 @@ static node_st *decls(size_t count, node_st **elems)
 static node_st *expressions(void)
 {
     node_st *vars = LIST(vardecls,
-        ASTvardecl(NULL, num(5), BT_int, STRcpy("i")),
-        ASTvardecl(NULL, ASTfloat(3.0), BT_float, STRcpy("f")),
-        ASTvardecl(NULL, NULL, BT_bool, STRcpy("b")));
+        ASTvardecl(NULL, num(5), T_int, STRcpy("i")),
+        ASTvardecl(NULL, ASTfloat(3.0), T_float, STRcpy("f")),
+        ASTvardecl(NULL, NULL, T_bool, STRcpy("b")));
     node_st *body = LIST(stmts,
         set("i", bin(num(1), BO_add, bin(num(2), BO_mul, num(3)))),
         set("i", bin(bin(var("i"), BO_sub, num(1)), BO_sub, num(-2))),
@@ -82,16 +82,16 @@ static node_st *expressions(void)
         set("b", bin(bin(var("i"), BO_lt, num(1)), BO_or, bin(var("i"), BO_ge, num(2)))),
         set("b", bin(bin(var("i"), BO_le, num(1)), BO_and, bin(var("i"), BO_gt, num(2)))),
         set("b", bin(bin(var("i"), BO_eq, num(1)), BO_ne, ASTbool(false))),
-        set("i", ASTcast(bin(var("f"), BO_add, ASTfloat(0.1)), BT_int)),
-        set("b", ASTcast(num(1), BT_bool)),
-        set("f", ASTcast(var("i"), BT_float)),
+        set("i", ASTcast(bin(var("f"), BO_add, ASTfloat(0.1)), T_int)),
+        set("b", ASTcast(num(1), T_bool)),
+        set("f", ASTcast(var("i"), T_float)),
         set("f", ASTfloat(1e-10)),
         set("f", ASTfloat(1e20)),
         set("f", ASTfloat(123456789.0)),
         set("f", ASTfloat(1.0 / 3.0)),
         set("f", neg(ASTfloat(-2.5))),
         set("i", call("add", expr2(num(1), call("zero", NULL)))));
-    return ASTfundef(header(RT_void, "expressions", NULL), ASTfunbody(vars, NULL, body), false);
+    return ASTfundef(header(T_void, "expressions", NULL), ASTfunbody(vars, NULL, body), false);
 }
 
 static node_st *statements(void)
@@ -110,51 +110,51 @@ static node_st *statements(void)
                STRcpy("j")),
         ASTproccall(call("add", expr2(var("i"), num(1)))),
         ASTreturn(NULL));
-    return ASTfundef(header(RT_void, "statements", ASTparams(ASTparam(NULL, BT_int, STRcpy("i")), NULL)),
+    return ASTfundef(header(T_void, "statements", ASTparams(ASTparam(NULL, T_int, STRcpy("i")), NULL)),
                      ASTfunbody(NULL, NULL, body), false);
 }
 
 static node_st *arrays(void)
 {
-    node_st *params = ASTparams(ASTparam(ids2("n", "m"), BT_float, STRcpy("a")),
-                                ASTparams(ASTparam(NULL, BT_bool, STRcpy("b")), NULL));
+    node_st *params = ASTparams(ASTparam(ids2("n", "m"), T_float, STRcpy("a")),
+                                ASTparams(ASTparam(NULL, T_bool, STRcpy("b")), NULL));
     node_st *vars = LIST(vardecls,
-        ASTvardecl(expr2(num(2), bin(var("n"), BO_add, num(1))), NULL, BT_int, STRcpy("x")),
+        ASTvardecl(expr2(num(2), bin(var("n"), BO_add, num(1))), NULL, T_int, STRcpy("x")),
         ASTvardecl(expr2(num(2), num(2)), init2(init2(num(1), num(2)), init2(num(3), num(4))),
-                   BT_int, STRcpy("y")),
-        ASTvardecl(ASTexprs(num(3), NULL), num(7), BT_int, STRcpy("z")));
+                   T_int, STRcpy("y")),
+        ASTvardecl(ASTexprs(num(3), NULL), num(7), T_int, STRcpy("z")));
     node_st *body = LIST(stmts,
         ASTassign(ASTvarlet(expr2(num(0), var("m")), STRcpy("x")),
                   ASTvar(ASTexprs(ASTvar(ASTexprs(num(1), NULL), STRcpy("z")), NULL), STRcpy("z"))),
         ASTreturn(ASTvar(expr2(num(0), num(0)), STRcpy("a"))));
-    return ASTfundef(header(RT_float, "arrays", params), ASTfunbody(vars, NULL, body), true);
+    return ASTfundef(header(T_float, "arrays", params), ASTfunbody(vars, NULL, body), true);
 }
 
 static node_st *nested(void)
 {
-    node_st *innermost = ASTfundef(header(RT_void, "innermost", NULL), ASTfunbody(NULL, NULL, NULL), false);
-    node_st *first = ASTfundef(header(RT_bool, "first", NULL),
+    node_st *innermost = ASTfundef(header(T_void, "innermost", NULL), ASTfunbody(NULL, NULL, NULL), false);
+    node_st *first = ASTfundef(header(T_bool, "first", NULL),
                                ASTfunbody(NULL, ASTfundefs(innermost, NULL),
                                           ASTstmts(ASTreturn(ASTbool(true)), NULL)), false);
-    node_st *second = ASTfundef(header(RT_void, "second", NULL), ASTfunbody(NULL, NULL, NULL), false);
-    node_st *vars = ASTvardecls(ASTvardecl(NULL, NULL, BT_int, STRcpy("x")), NULL);
-    return ASTfundef(header(RT_int, "main", NULL),
+    node_st *second = ASTfundef(header(T_void, "second", NULL), ASTfunbody(NULL, NULL, NULL), false);
+    node_st *vars = ASTvardecls(ASTvardecl(NULL, NULL, T_int, STRcpy("x")), NULL);
+    return ASTfundef(header(T_int, "main", NULL),
                      ASTfunbody(vars, ASTfundefs(first, ASTfundefs(second, NULL)),
                                 ASTstmts(ASTreturn(num(0)), NULL)), true);
 }
 
 int main(void)
 {
-    node_st *add_params = ASTparams(ASTparam(NULL, BT_int, STRcpy("a")),
-                                    ASTparams(ASTparam(NULL, BT_int, STRcpy("b")), NULL));
+    node_st *add_params = ASTparams(ASTparam(NULL, T_int, STRcpy("a")),
+                                    ASTparams(ASTparam(NULL, T_int, STRcpy("b")), NULL));
     node_st *program = ASTprogram(LIST(decls,
-        ASTfundec(header(RT_int, "add", add_params)),
-        ASTfundec(header(RT_int, "zero", NULL)),
-        ASTglobaldec(NULL, BT_int, STRcpy("ext")),
-        ASTglobaldec(ids2("rows", "cols"), BT_float, STRcpy("matrix")),
-        ASTglobaldef(NULL, NULL, BT_bool, STRcpy("flag"), false),
-        ASTglobaldef(NULL, num(42), BT_int, STRcpy("answer"), true),
-        ASTglobaldef(ASTexprs(num(2), NULL), init2(num(1), num(2)), BT_int, STRcpy("vec"), true),
+        ASTfundec(header(T_int, "add", add_params)),
+        ASTfundec(header(T_int, "zero", NULL)),
+        ASTglobaldec(NULL, T_int, STRcpy("ext")),
+        ASTglobaldec(ids2("rows", "cols"), T_float, STRcpy("matrix")),
+        ASTglobaldef(NULL, NULL, T_bool, STRcpy("flag"), false),
+        ASTglobaldef(NULL, num(42), T_int, STRcpy("answer"), true),
+        ASTglobaldef(ASTexprs(num(2), NULL), init2(num(1), num(2)), T_int, STRcpy("vec"), true),
         expressions(),
         statements(),
         arrays(),
