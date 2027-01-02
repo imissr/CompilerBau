@@ -29,19 +29,38 @@ Milestone 7.
 to its declaration, one symbol table per scope, scope distances. The compiler has to do
 exactly this.
 
-## 0. Decide the design first
-- [ ] Variables: own symbol table nodes, or link directly to the declaration? `Link` in
-      `main.ccn` points directly to `VarDecl`, `Param`, `GlobalDef`, ... at the moment.
-      The course recommends **one** kind of symbol table entry for all of them, otherwise
-      every later milestone has to handle each node type
-- [ ] Entry: name, type, nesting level (0 = global), array dimensions, link to the
-      declaration. More can be added later
-- [ ] One table per scope: one for `Program`, one for each `FunDef`. A table knows the
-      table of the scope around it
-- [ ] Functions: a separate table, because `int f;` and `void f() { }` may exist side by
-      side. Same question here: `FunCall` can point to a `FunDef` or a `FunDec`
-- [ ] Search: a list is enough, a hash table (`palm/hash_table.h`, used in
-      `count_identifiers.c`) is faster
+## 0. Our design
+
+The table
+- Every scope gets its own symbol table. There is one for the whole program and one for each function.
+- Each table points to the table of the scope around it. The global table has no parent.
+- Each table knows its level. Global is 0 and every nested function is one higher.
+- Variables and functions go into the same table like in the lecture.
+- Parameters and local variables also share that table. This is why `void f(int a) { int a; }` is an error.
+- A simple list is enough for the entries. We can switch to a hash table later if it gets slow.
+
+What an entry stores
+- The name as it is written in the program.
+- The kind. It says if the entry is a variable or a function.
+- The type. Variables and functions share the enum `Type`. Only a function can be void.
+- The level of the table it belongs to.
+- The offset. We only count variables here so that functions leave no gaps.
+- The number of array dimensions. It is 0 for a normal variable.
+- The number of parameters. Only functions need it.
+- A link to the declaration in the tree.
+- The next entry in the list.
+
+How we use it
+- Store puts a new entry into the current table. If the same name with the same kind is already there we report an error.
+- Lookup starts in the current table and then goes from parent to parent. If nothing is found we report an error.
+- Both compare the name and the kind. That way `int f;` and `void f() { }` can live side by side.
+- `Var` and `VarLet` and `FunCall` link straight to their entry. This replaces the old `decl` link.
+- The distance from the lecture is not saved. It is the current level minus the level of the entry.
+
+Changes in `main.ccn`
+- [x] Add the nodes `SymbolTable` and `Entry` to `main.ccn`
+- [x] Give `Program` and `FunDef` a symbol table as a child
+- [x] Change the links in `Var` and `VarLet` and `FunCall`
 
 ## 1. Functions
 The order does not matter: a function can be called above its definition. So **first**
@@ -49,7 +68,7 @@ enter all functions of a scope, **then** go into the bodies.
 - [ ] Enter all `FunDef` and `FunDec` of the global scope
 - [ ] Enter the local functions of a `FunBody` before its variables are visited:
       `int b = g(); int g() { ... }` is valid
-- [ ] `FunCall`: search from the inside to the outside, set `decl`
+- [ ] `FunCall`: search from the inside to the outside, set the link to the entry
 - [ ] A local function may have the same name as an outer one, the inner one wins
 - [ ] A local function is not visible outside of its parent function (figure 5)
 - [ ] Number of arguments = number of parameters
